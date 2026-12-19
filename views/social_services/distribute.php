@@ -30,10 +30,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 
         $updateStmt = $db->prepare("
             UPDATE assistance_beneficiaries 
-            SET status = 'Claimed', claimed_at = NOW(), released_by_user_id = ?, remarks = ?, received_amount = ? 
+            SET status = 'Claimed', claimed_at = NOW(), released_by_user_id = ?, released_by_name = ?, remarks = ?, received_amount = ? 
             WHERE id = ?
         ");
-        $updateStmt->execute([$user['id'], $remarks, $receivedAmt, $beneficiaryId]);
+        $updateStmt->execute([$user['id'], $user['full_name'], $remarks, $receivedAmt, $beneficiaryId]);
 
         log_activity('Release Aid', "Ayuda released to beneficiary ID {$beneficiaryId} by {$user['full_name']}");
         set_flash('success', 'Ayuda disbursement marked as CLAIMED successfully!');
@@ -107,6 +107,8 @@ if ($program) {
         SELECT b.*, r.resident_code, r.first_name, r.middle_name, r.last_name, r.suffix,
                r.contact_no, r.sitio_id, r.address_line, r.household_no, r.is_head_of_family,
                r.is_pwd, r.pwd_type, r.is_solo_parent, r.is_indigent, r.is_senior, r.is_4ps, r.is_student,
+               r.monthly_income, r.income_source, r.employment_status, r.occupation, r.education_level,
+               r.family_members_count, r.dependent_children_count,
                s.name AS sitio_name,
                u.full_name AS releaser_name
         FROM assistance_beneficiaries b
@@ -122,7 +124,7 @@ if ($program) {
         $benParams[] = $filterSitio;
     }
 
-    $benSql .= " ORDER BY b.status ASC, r.last_name ASC";
+    $benSql .= " ORDER BY b.status ASC, r.is_indigent DESC, r.monthly_income ASC, r.last_name ASC";
     $stmtBen = $db->prepare($benSql);
     $stmtBen->execute($benParams);
     $beneficiaries = $stmtBen->fetchAll();
@@ -143,7 +145,7 @@ if ($program) {
     $rawSectors = $criteriaJson['sectors'] ?? [];
     $programTargetSitioId = $program['target_sitio_id'] ?: ($criteriaJson['target_sitio_id'] ?? null);
 
-    foreach (['pwd', 'solo_parent', 'indigent', 'senior', '4ps', 'student'] as $k) {
+    foreach (['pwd', 'solo_parent', 'indigent', 'senior', 'low_income_senior', '4ps', 'student'] as $k) {
         if (!empty($rawSectors[$k])) {
             $programTargetSectors[] = $k;
         }
@@ -164,12 +166,13 @@ if ($program) {
     }
 
     $sectorDisplayNames = [
-        'student'     => 'Students',
-        'pwd'         => 'PWD Residents',
-        'senior'      => 'Senior Citizens',
-        'solo_parent' => 'Solo Parents',
-        '4ps'         => '4Ps Beneficiaries',
-        'indigent'    => 'Indigent Families'
+        'student'           => 'Students',
+        'pwd'               => 'PWD Residents',
+        'senior'            => 'Senior Citizens',
+        'low_income_senior' => 'Low-Income Senior Citizens',
+        'solo_parent'       => 'Solo Parents',
+        '4ps'               => '4Ps Beneficiaries',
+        'indigent'          => 'Indigent Families'
     ];
 
     foreach ($programTargetSectors as $sec) {
@@ -187,12 +190,13 @@ if ($program) {
 $targetMatchSql = "1";
 if (!empty($programTargetSectors)) {
     $secClauses = [];
-    if (in_array('student', $programTargetSectors))     $secClauses[] = "r.is_student = 1";
-    if (in_array('pwd', $programTargetSectors))         $secClauses[] = "r.is_pwd = 1";
-    if (in_array('senior', $programTargetSectors))      $secClauses[] = "r.is_senior = 1";
-    if (in_array('solo_parent', $programTargetSectors)) $secClauses[] = "r.is_solo_parent = 1";
-    if (in_array('4ps', $programTargetSectors))         $secClauses[] = "r.is_4ps = 1";
-    if (in_array('indigent', $programTargetSectors))    $secClauses[] = "r.is_indigent = 1";
+    if (in_array('student', $programTargetSectors))           $secClauses[] = "r.is_student = 1";
+    if (in_array('pwd', $programTargetSectors))               $secClauses[] = "r.is_pwd = 1";
+    if (in_array('senior', $programTargetSectors))            $secClauses[] = "r.is_senior = 1";
+    if (in_array('low_income_senior', $programTargetSectors)) $secClauses[] = "(r.is_senior = 1 AND (r.is_indigent = 1 OR r.monthly_income <= 10000))";
+    if (in_array('solo_parent', $programTargetSectors))       $secClauses[] = "r.is_solo_parent = 1";
+    if (in_array('4ps', $programTargetSectors))               $secClauses[] = "r.is_4ps = 1";
+    if (in_array('indigent', $programTargetSectors))          $secClauses[] = "r.is_indigent = 1";
 
     $targetMatchSql = "(" . implode(" OR ", $secClauses) . ")";
 } elseif (!empty($criteriaJson['selected_households'])) {
@@ -356,13 +360,14 @@ $matchingTargetCount = count(array_filter($nonEnrolledResidents, fn($r) => (int)
                         <th>Benefit Value</th>
                         <th>Status</th>
                         <th>Claim Details</th>
+                        <th>Socio-Economic Profiling</th>
                         <th class="text-end">Release Action</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($beneficiaries)): ?>
                         <tr>
-                            <td colspan="7" class="text-center py-5 text-muted">
+                            <td colspan="8" class="text-center py-5 text-muted">
                                 No beneficiaries listed for this program and filter. Click "Enroll Resident" to add.
                             </td>
                         </tr>
@@ -387,7 +392,7 @@ $matchingTargetCount = count(array_filter($nonEnrolledResidents, fn($r) => (int)
                                 <td>
                                     <div class="d-flex flex-wrap gap-1">
                                         <?php if ($b['is_pwd']): ?><span class="badge badge-pwd">PWD</span><?php endif; ?>
-                                        <?php if ($b['is_solo_parent']): ?><span class="badge badge-solo">Solo Mother</span><?php endif; ?>
+                                        <?php if ($b['is_solo_parent']): ?><span class="badge badge-solo">Solo Parent</span><?php endif; ?>
                                         <?php if ($b['is_indigent']): ?><span class="badge badge-indigent">Indigent</span><?php endif; ?>
                                         <?php if ($b['is_senior']): ?><span class="badge badge-senior">Senior</span><?php endif; ?>
                                         <?php if ($b['is_4ps']): ?><span class="badge badge-4ps">4Ps</span><?php endif; ?>
@@ -402,9 +407,29 @@ $matchingTargetCount = count(array_filter($nonEnrolledResidents, fn($r) => (int)
                                 <td class="small">
                                     <?php if ($b['status'] === 'Claimed'): ?>
                                         <div class="text-success fw-semibold"><i class="bi bi-clock-history me-1"></i><?= format_datetime($b['claimed_at']) ?></div>
-                                        <div class="text-muted">By: <?= htmlspecialchars($b['releaser_name'] ?? 'Staff') ?></div>
+                                        <div class="text-muted">Released by: <strong><?= htmlspecialchars($b['released_by_name'] ?: ($b['releaser_name'] ?? 'Staff')) ?></strong></div>
                                     <?php else: ?>
                                         <span class="text-muted">Not yet claimed</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="small">
+                                    <?php
+                                        $inc = (float)($b['monthly_income'] ?? 0);
+                                        $isHighPrio = (!empty($b['is_indigent']) || $inc <= 5000);
+                                        $isModPrio  = (!$isHighPrio && $inc <= 10000);
+                                        $prioBadge  = $isHighPrio
+                                            ? '<span class="badge bg-danger-subtle text-danger border border-danger-subtle">High Priority</span>'
+                                            : ($isModPrio
+                                                ? '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Moderate Priority</span>'
+                                                : '<span class="badge bg-secondary-subtle text-secondary border">Standard</span>');
+                                    ?>
+                                    <div class="mb-1"><?= $prioBadge ?></div>
+                                    <div class="fw-bold text-dark"><?= format_peso($inc) ?><span class="text-muted fw-normal">/mo</span></div>
+                                    <div class="text-muted">
+                                        <?= htmlspecialchars($b['employment_status'] ?: 'Unemployed') ?><?= !empty($b['occupation']) ? ' &bull; ' . htmlspecialchars($b['occupation']) : '' ?>
+                                    </div>
+                                    <?php if (!empty($b['income_source'])): ?>
+                                        <div class="text-muted" style="font-size: 0.72rem;"><i class="bi bi-cash-coin me-1"></i><?= htmlspecialchars($b['income_source']) ?></div>
                                     <?php endif; ?>
                                 </td>
                                 <td class="text-end">
@@ -427,15 +452,28 @@ $matchingTargetCount = count(array_filter($nonEnrolledResidents, fn($r) => (int)
                                                     <input type="hidden" name="beneficiary_id" value="<?= $b['id'] ?>">
                                                     <input type="hidden" name="program_id" value="<?= $selectedProgramId ?>">
 
-                                                    <div class="modal-header bg-success text-white py-3 px-4 flex-shrink-0">
-                                                        <h5 class="modal-title fw-bold">Disburse Ayuda / Confirm Release</h5>
-                                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                                    <div class="modal-header bg-success flex-shrink-0">
+                                                        <div class="d-flex align-items-center gap-3">
+                                                            <div class="modal-header-icon icon-emerald"><i class="bi bi-cash-coin"></i></div>
+                                                            <div>
+                                                                <h5 class="modal-title mb-0">Disburse Ayuda / Confirm Release</h5>
+                                                                <div class="small text-muted">Verify beneficiary details and record released assistance</div>
+                                                            </div>
+                                                        </div>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                                     </div>
                                                     <div class="modal-body p-4" style="overflow-y: auto; -webkit-overflow-scrolling: touch;">
                                                         <p class="mb-3">
                                                             Releasing assistance to: <strong><?= htmlspecialchars($b['first_name'] . ' ' . $b['last_name']) ?></strong><br>
                                                             <small class="text-muted"><?= htmlspecialchars($b['sitio_name']) ?> &bull; <?= htmlspecialchars($b['resident_code']) ?></small>
                                                         </p>
+                                                        <div class="p-2 px-3 rounded bg-light border small mb-3">
+                                                            <div class="fw-bold text-dark mb-1"><i class="bi bi-bar-chart-line me-1 text-primary"></i>Socio-Economic Profile</div>
+                                                            <div>Monthly Income: <strong><?= format_peso((float)($b['monthly_income'] ?? 0)) ?></strong> &bull; Status: <strong><?= htmlspecialchars($b['employment_status'] ?: 'Unemployed') ?></strong></div>
+                                                            <?php if (!empty($b['occupation']) || !empty($b['income_source'])): ?>
+                                                                <div class="text-muted"><?= htmlspecialchars($b['occupation'] ?: '') ?><?= (!empty($b['occupation']) && !empty($b['income_source'])) ? ' &bull; ' : '' ?><?= htmlspecialchars($b['income_source'] ?: '') ?></div>
+                                                            <?php endif; ?>
+                                                        </div>
 
                                                         <div class="mb-3">
                                                             <label class="form-label fw-bold">Amount to Disburse (PHP)</label>
@@ -513,17 +551,15 @@ $matchingTargetCount = count(array_filter($nonEnrolledResidents, fn($r) => (int)
                 <input type="hidden" name="program_id" value="<?= $selectedProgramId ?>">
                 <input type="hidden" name="resident_id" id="enrolledResidentId" required>
 
-                <div class="modal-header bg-dark text-white py-3 px-4 flex-shrink-0">
-                    <div class="d-flex align-items-center gap-2">
-                        <div class="rounded-circle bg-success text-white p-2 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px;">
-                            <i class="bi bi-person-plus-fill fs-5"></i>
-                        </div>
+                <div class="modal-header bg-dark flex-shrink-0">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="modal-header-icon icon-emerald"><i class="bi bi-person-plus-fill"></i></div>
                         <div>
-                            <h5 class="modal-title fw-bold mb-0 text-white" id="addBeneficiaryModalLabel">Enroll Resident to Program</h5>
-                            <small class="text-white-50">Datalist Search &bull; Verification &bull; Attachments Preview</small>
+                            <h5 class="modal-title mb-0" id="addBeneficiaryModalLabel">Enroll Resident to Program</h5>
+                            <div class="small text-muted">Datalist Search &bull; Verification &bull; Attachments Preview</div>
                         </div>
                     </div>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
 
                 <div class="modal-body p-4">

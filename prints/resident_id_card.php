@@ -149,9 +149,7 @@ if (!$resident) {
         <!-- Header -->
         <div class="id-header-stripe d-flex align-items-center justify-content-between">
             <div class="d-flex align-items-center gap-2">
-                <div class="bg-white text-success rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 32px; height: 32px; font-size: 0.85rem;">
-                    BL
-                </div>
+                <?= render_barangay_logo(34, 'border border-warning') ?>
                 <div>
                     <div style="font-size: 0.62rem; letter-spacing: 0.05em; text-transform: uppercase;">Republic of the Philippines &bull; Iloilo</div>
                     <div class="fw-bold lh-1" style="font-size: 0.85rem;">BARANGAY LUBLUB (P.D. MONFORT NORTH)</div>

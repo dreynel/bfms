@@ -8,12 +8,13 @@ define('BFMS_FOOTER_LOADED', true);
             </div>
         </main>
 
-        <footer class="mt-auto py-3 px-4 bg-white border-top text-center text-md-start d-flex flex-column flex-md-row justify-content-between align-items-center small text-muted footer-content">
-            <div>
-                &copy; <?= date('Y') ?> <strong>Barangay Lublub (P.D. Monfort North)</strong>, Municipality of Dumangas, Province of Iloilo.
+        <footer class="mt-auto py-3 px-4 bg-white border-top text-center text-md-start d-flex flex-column flex-md-row justify-content-between align-items-center small text-muted footer-content gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <?= render_barangay_logo(24, 'border border-success-subtle') ?>
+                <span>&copy; <?= date('Y') ?> <strong><?= htmlspecialchars(APP_SYSTEM_TITLE) ?></strong></span>
             </div>
-            <div class="mt-2 mt-md-0">
-                <span class="badge bg-light text-secondary border">BFMS v2.0 - Social Welfare & Profiling</span>
+            <div class="mt-1 mt-md-0">
+                <span class="badge bg-light text-secondary border"><?= BRGY_NAME ?>, <?= BRGY_SUBTITLE ?></span>
             </div>
         </footer>
     </div>
@@ -72,6 +73,25 @@ define('BFMS_FOOTER_LOADED', true);
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <!-- Main App JS -->
 <script src="<?= asset('js/main.js') ?>"></script>
+<?php
+$footerUser = auth_user();
+if ($footerUser && ($footerUser['role'] ?? '') === 'bhw'):
+?>
+<script>
+window.BFMS_OFFLINE_CONFIG = {
+    syncUrl: <?= json_encode(url('bhw/sync')) ?>,
+    offlinePageUrl: <?= json_encode(url('bhw/offline')) ?>,
+    swUrl: <?= json_encode(url('sw.js')) ?>,
+    user: {
+        id: <?= (int)$footerUser['id'] ?>,
+        fullName: <?= json_encode($footerUser['full_name'] ?? 'BHW') ?>,
+        sitioId: <?= (int)($footerUser['assigned_sitio_id'] ?? 0) ?>,
+        sitioName: <?= json_encode(SITIOS_LIST[$footerUser['assigned_sitio_id'] ?? 0] ?? 'Assigned Sitio') ?>
+    }
+};
+</script>
+<script src="<?= asset('js/bhw-offline.js') ?>?v=<?= @filemtime(BASE_PATH . '/assets/js/bhw-offline.js') ?: time() ?>"></script>
+<?php endif; ?>
 </body>
 </html>
 

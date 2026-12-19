@@ -27,10 +27,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 
         $updateStmt = $db->prepare("
             UPDATE assistance_beneficiaries 
-            SET status = 'Claimed', claimed_at = NOW(), released_by_user_id = ?, remarks = ?, received_amount = ? 
+            SET status = 'Claimed', claimed_at = NOW(), released_by_user_id = ?, released_by_name = ?, remarks = ?, received_amount = ? 
             WHERE id = ?
         ");
-        $updateStmt->execute([$user['id'], $remarks, $receivedAmt, $beneficiaryId]);
+        $updateStmt->execute([$user['id'], $user['full_name'], $remarks, $receivedAmt, $beneficiaryId]);
 
         log_activity('Release Aid', "Ayuda released to beneficiary ID {$beneficiaryId} by Treasurer {$user['full_name']}");
         set_flash('success', 'Ayuda disbursement marked as CLAIMED successfully!');

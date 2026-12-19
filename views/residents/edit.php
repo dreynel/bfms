@@ -2,7 +2,7 @@
 // residents/edit - Update Resident Profiling Information
 require_once __DIR__ . '/../../config/app.php';
 
-require_role('bhw');
+require_role('captain', 'secretary', 'bhw');
 
 $db = getDB();
 $user = auth_user();
@@ -411,7 +411,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="card p-3 h-100 bg-light border-danger-subtle">
                     <div class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" name="is_solo_parent" id="is_solo_parent" value="1" <?= $resident['is_solo_parent'] ? 'checked' : '' ?>>
-                        <label class="form-check-label fw-bold text-danger" for="is_solo_parent">Solo Mother / Parent</label>
+                        <label class="form-check-label fw-bold text-danger" for="is_solo_parent">Solo Parent</label>
                     </div>
                     <div id="solo_parent_details_container" class="mt-2 <?= $resident['is_solo_parent'] ? '' : 'd-none' ?>">
                         <input type="number" name="dependent_children_count" class="form-control form-control-sm mb-2" placeholder="No. of Children" value="<?= $resident['dependent_children_count'] ?>">

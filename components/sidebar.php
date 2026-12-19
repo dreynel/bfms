@@ -35,13 +35,11 @@ if (!function_exists('isPageActive')) {
 <aside class="sidebar d-flex flex-column" id="appSidebar">
     <!-- Brand Box -->
     <div class="brand-box d-flex align-items-center justify-content-between">
-        <a href="<?= url('dashboard') ?>" class="text-decoration-none text-white d-flex align-items-center">
-            <div class="me-2 bg-success text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 40px; height: 40px; font-weight: 800; font-size: 1.1rem; border: 2px solid #34d399;">
-                BL
-            </div>
-            <div>
-                <div class="fw-bold fs-6 lh-1">BRGY LUBLUB</div>
-                <small class="text-emerald-400 text-white-50" style="font-size: 0.68rem; letter-spacing: 0.05em;">P.D. MONFORT NORTH</small>
+        <a href="<?= url('dashboard') ?>" class="text-decoration-none text-white d-flex align-items-center gap-2 overflow-hidden">
+            <?= render_barangay_logo(42, 'border border-2 border-success-subtle') ?>
+            <div class="overflow-hidden">
+                <div class="fw-bold fs-6 lh-1 text-truncate">P.D. MONFORT NORTH</div>
+                <small class="text-emerald-400 text-white-50 d-block text-truncate" style="font-size: 0.66rem; letter-spacing: 0.03em;" title="<?= htmlspecialchars(APP_SYSTEM_TITLE) ?>">Smart Barangay Profiling</small>
             </div>
         </a>
         <button class="btn btn-sm btn-outline-light d-lg-none" id="sidebarCloseBtn">
@@ -89,25 +87,41 @@ if (!function_exists('isPageActive')) {
                 <span>Ayuda Distribution</span>
             </a>
 
-            <a href="<?= url('social_services') ?>" class="nav-link <?= (in_array($currentPage, ['social_services', 'social_services/index', 'social_services/view'])) ? 'active' : '' ?>">
+            <a href="<?= url('social_services') ?>" class="nav-link <?= (in_array($currentPage, ['social_services', 'social_services/index', 'social_services/view', 'social_services/edit'])) ? 'active' : '' ?>">
                 <i class="bi bi-box2-heart-fill text-danger"></i>
                 <span>Assistance Programs</span>
+            </a>
+
+            <a href="<?= url('social_services/released') ?>" class="nav-link <?= ($currentPage === 'social_services/released') ? 'active' : '' ?>">
+                <i class="bi bi-check2-square text-info"></i>
+                <span>Released Assistance</span>
+            </a>
+
+            <a href="<?= url('maintenance') ?>" class="nav-link <?= (str_starts_with($currentPage, 'maintenance')) ? 'active' : '' ?>">
+                <i class="bi bi-gear-fill text-warning"></i>
+                <span>Category Maintenance</span>
+            </a>
+
+            <a href="<?= url('officials') ?>" class="nav-link <?= in_array($currentPage, ['officials', 'users']) ? 'active' : '' ?>">
+                <i class="bi bi-person-badge-fill text-info"></i>
+                <span>Officials &amp; Users</span>
             </a>
 
             <a href="<?= url('residents') ?>" class="nav-link <?= (in_array($currentPage, ['residents', 'residents/index', 'residents/view'])) ? 'active' : '' ?>">
                 <i class="bi bi-people-fill text-primary"></i>
                 <span>Resident Masterlist</span>
             </a>
-
-            <a href="<?= url('certificates') ?>" class="nav-link <?= (in_array($currentPage, ['certificates', 'certificates/index'])) ? 'active' : '' ?>">
-                <i class="bi bi-file-earmark-medical-fill text-warning"></i>
-                <span>Issued Certificates</span>
-            </a>
         <?php endif; ?>
 
         <!-- RESIDENT PROFILING (BHW Only) -->
         <?php if ($role === 'bhw'): ?>
             <div class="nav-heading">Resident & Household Profiling</div>
+
+            <a href="<?= url('bhw/offline') ?>" class="nav-link <?= ($currentPage === 'bhw/offline') ? 'active' : '' ?> position-relative">
+                <i class="bi bi-wifi-off text-warning"></i>
+                <span>Offline Field Collect</span>
+                <span class="badge bg-warning text-dark rounded-pill ms-auto d-none" id="sidebarOfflinePendingBadge">0</span>
+            </a>
 
             <a href="<?= url('residents') ?>" class="nav-link <?= (in_array($currentPage, ['residents', 'residents/index', 'residents/view', 'residents/edit'])) ? 'active' : '' ?>">
                 <i class="bi bi-people-fill"></i>
@@ -142,9 +156,13 @@ if (!function_exists('isPageActive')) {
         <!-- SOCIAL SERVICES & AYUDA (Secretary Only) -->
         <?php if ($role === 'secretary'): ?>
             <div class="nav-heading">Social Welfare & Aid</div>
-            <a href="<?= url('social_services') ?>" class="nav-link <?= (in_array($currentPage, ['social_services', 'social_services/index', 'social_services/create', 'social_services/view'])) ? 'active' : '' ?>">
+            <a href="<?= url('social_services') ?>" class="nav-link <?= (in_array($currentPage, ['social_services', 'social_services/index', 'social_services/create', 'social_services/edit', 'social_services/view'])) ? 'active' : '' ?>">
                 <i class="bi bi-box2-heart-fill text-danger"></i>
                 <span>Assistance Programs</span>
+            </a>
+            <a href="<?= url('social_services/released') ?>" class="nav-link <?= ($currentPage === 'social_services/released') ? 'active' : '' ?>">
+                <i class="bi bi-check2-square text-info"></i>
+                <span>Released Assistance</span>
             </a>
         <?php endif; ?>
 
@@ -157,19 +175,14 @@ if (!function_exists('isPageActive')) {
                 <span>Ayuda Distribution Desk</span>
             </a>
 
+            <a href="<?= url('social_services/released') ?>" class="nav-link <?= ($currentPage === 'social_services/released') ? 'active' : '' ?>">
+                <i class="bi bi-check2-square text-warning"></i>
+                <span>Released Assistance</span>
+            </a>
+
             <a href="<?= url('reports/distribution') ?>" class="nav-link <?= (in_array($currentPage, ['reports/distribution', 'reports/print'])) ? 'active' : '' ?>">
                 <i class="bi bi-file-earmark-spreadsheet-fill text-success"></i>
                 <span>Reports of Distribution</span>
-            </a>
-        <?php endif; ?>
-
-        <!-- CERTIFICATIONS & CLEARANCES (Secretary & Resident Only) -->
-        <?php if (in_array($role, ['secretary', 'resident'])): ?>
-            <div class="nav-heading">Certificates & Clearances</div>
-
-            <a href="<?= url('certificates') ?>" class="nav-link <?= (in_array($currentPage, ['certificates', 'certificates/index'])) ? 'active' : '' ?>">
-                <i class="bi bi-file-earmark-medical-fill"></i>
-                <span>Certificates & Indigency</span>
             </a>
         <?php endif; ?>
 
@@ -187,9 +200,14 @@ if (!function_exists('isPageActive')) {
         <?php if ($role === 'secretary'): ?>
             <div class="nav-heading">Administration</div>
 
-            <a href="<?= url('officials') ?>" class="nav-link <?= ($currentPage === 'officials') ? 'active' : '' ?>">
+            <a href="<?= url('officials') ?>" class="nav-link <?= in_array($currentPage, ['officials', 'users']) ? 'active' : '' ?>">
                 <i class="bi bi-person-badge-fill"></i>
-                <span>Barangay Officials</span>
+                <span>Officials &amp; Users</span>
+            </a>
+
+            <a href="<?= url('maintenance') ?>" class="nav-link <?= (str_starts_with($currentPage, 'maintenance')) ? 'active' : '' ?>">
+                <i class="bi bi-gear-fill text-warning"></i>
+                <span>Category Maintenance</span>
             </a>
 
             <a href="<?= url('reports/profiling') ?>" class="nav-link <?= (in_array($currentPage, ['reports/profiling', 'reports/profiling_summary'])) ? 'active' : '' ?>">
@@ -210,15 +228,19 @@ if (!function_exists('isPageActive')) {
     </nav>
 
     <!-- User Mini Profile Footer -->
-    <div class="p-3 border-top border-secondary border-opacity-25 bg-black bg-opacity-20 d-flex align-items-center">
-        <div class="me-2 rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; font-weight: bold;">
+    <div class="sidebar-user-footer">
+        <div class="sidebar-user-avatar">
             <?= strtoupper(substr($user['full_name'] ?? 'User', 0, 1)) ?>
         </div>
-        <div class="flex-grow-1 overflow-hidden">
-            <div class="text-white small fw-bold text-truncate"><?= htmlspecialchars($user['full_name'] ?? 'Guest') ?></div>
-            <div class="text-white-50" style="font-size: 0.72rem;"><?= ucfirst($role) ?></div>
+        <div class="sidebar-user-meta">
+            <div class="text-white small fw-bold text-truncate" title="<?= htmlspecialchars($user['full_name'] ?? 'Guest') ?>">
+                <?= htmlspecialchars($user['full_name'] ?? 'Guest') ?>
+            </div>
+            <div class="text-white-50 text-truncate" style="font-size: 0.72rem;">
+                <?= ucfirst($role) ?>
+            </div>
         </div>
-        <a href="<?= url('auth/logout') ?>" class="btn btn-sm btn-link text-white-50 p-1" title="Log Out">
+        <a href="<?= url('auth/logout') ?>" class="sidebar-logout-btn text-decoration-none" title="Log Out" aria-label="Log Out">
             <i class="bi bi-box-arrow-right fs-5"></i>
         </a>
     </div>

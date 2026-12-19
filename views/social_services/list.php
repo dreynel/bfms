@@ -35,9 +35,14 @@ $ongoingDrives  = (int)$db->query("SELECT COUNT(*) FROM assistance_programs WHER
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
     <div>
         <h3 class="fw-bold text-dark mb-0">Social Welfare & Ayuda Programs</h3>
-        <p class="text-muted small mb-0">Local Relief, Financial Assistance, PWD, Senior & Solo Mother Support Initiatives</p>
+        <p class="text-muted small mb-0">Local Relief, Financial Assistance, PWD, Senior &amp; Solo Parent Support Initiatives</p>
     </div>
     <div class="d-flex gap-2">
+        <?php if (in_array($role, ['captain', 'secretary', 'treasurer'])): ?>
+            <a href="<?= url('social_services/released') ?>" class="btn btn-outline-primary fw-semibold shadow-sm">
+                <i class="bi bi-check2-square me-1"></i> Released Assistance
+            </a>
+        <?php endif; ?>
         <?php if ($role === 'secretary'): ?>
             <a href="<?= url('social_services/create') ?>" class="btn btn-success fw-bold shadow-sm">
                 <i class="bi bi-plus-circle me-1"></i> Launch Assistance Drive
@@ -72,7 +77,7 @@ $ongoingDrives  = (int)$db->query("SELECT COUNT(*) FROM assistance_programs WHER
             <span class="small text-muted text-uppercase fw-semibold">Focus Sectors</span>
             <div class="d-flex flex-wrap gap-1 mt-2">
                 <span class="badge badge-pwd">PWD Aid</span>
-                <span class="badge badge-solo">Solo Mothers</span>
+                <span class="badge badge-solo">Solo Parents</span>
                 <span class="badge badge-indigent">Indigent AICS</span>
                 <span class="badge badge-senior">Seniors</span>
                 <span class="badge badge-4ps">4Ps Relief</span>
@@ -161,6 +166,11 @@ $ongoingDrives  = (int)$db->query("SELECT COUNT(*) FROM assistance_programs WHER
                             <a href="<?= url('social_services/view?id=' . $p['id']) ?>" class="btn btn-sm btn-outline-secondary">
                                 <i class="bi bi-eye me-1"></i> Beneficiaries
                             </a>
+                            <?php if (in_array($role, ['captain', 'secretary'])): ?>
+                                <a href="<?= url('social_services/edit?id=' . $p['id']) ?>" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil me-1"></i> Edit
+                                </a>
+                            <?php endif; ?>
                             <?php if ($role === 'captain' && $p['status'] === 'Pending Approval'): ?>
                                 <a href="<?= url('approvals?tab=pending') ?>" class="btn btn-sm btn-warning text-dark fw-bold">
                                     <i class="bi bi-shield-check me-1"></i> Authorize [777]

@@ -281,7 +281,7 @@ while ($row = $countsQuery->fetch()) {
 
                                     <?php if ($r['is_solo_parent']): ?>
                                         <span class="badge badge-solo">
-                                            <i class="bi bi-person-heart me-1"></i>Solo Mother (<?= $r['dependent_children_count'] ?> Dep)
+                                            <i class="bi bi-person-heart me-1"></i>Solo Parent (<?= $r['dependent_children_count'] ?> Dep)
                                         </span>
                                     <?php endif; ?>
 
@@ -350,11 +350,15 @@ while ($row = $countsQuery->fetch()) {
                                 <div class="modal fade text-start" id="modalDetails<?= $r['id'] ?>" tabindex="-1" aria-hidden="true">
                                     <div class="modal-dialog modal-lg modal-dialog-scrollable">
                                         <div class="modal-content">
-                                            <div class="modal-header bg-success text-white">
-                                                <h5 class="modal-title fw-bold">
-                                                    <i class="bi bi-person-lines-fill me-2"></i>Resident Profiling: <?= htmlspecialchars($r['first_name'] . ' ' . $r['last_name']) ?>
-                                                </h5>
-                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            <div class="modal-header bg-success">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="modal-header-icon icon-emerald"><i class="bi bi-person-lines-fill"></i></div>
+                                                    <div>
+                                                        <h5 class="modal-title mb-0">Resident Profiling: <?= htmlspecialchars($r['first_name'] . ' ' . $r['last_name']) ?></h5>
+                                                        <div class="small text-muted">Review selfie, valid ID, and socio-economic eligibility</div>
+                                                    </div>
+                                                </div>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                             </div>
                                             <div class="modal-body p-4">
                                                 <!-- Visual Verification: Live Selfie vs Valid ID -->
@@ -607,9 +611,15 @@ while ($row = $countsQuery->fetch()) {
                                             <form action="<?= url('residents/approvals') ?>" method="POST">
                                                 <input type="hidden" name="resident_id" value="<?= $r['id'] ?>">
                                                 <input type="hidden" name="action" value="reject">
-                                                <div class="modal-header bg-danger text-white">
-                                                    <h5 class="modal-title fw-bold">Reject Resident Registration</h5>
-                                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                <div class="modal-header bg-danger">
+                                                    <div class="d-flex align-items-center gap-3">
+                                                        <div class="modal-header-icon icon-crimson"><i class="bi bi-x-circle-fill"></i></div>
+                                                        <div>
+                                                            <h5 class="modal-title mb-0">Reject Resident Registration</h5>
+                                                            <div class="small text-muted">Provide an official reason for declining this application</div>
+                                                        </div>
+                                                    </div>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                                 </div>
                                                 <div class="modal-body">
                                                     <p>Are you sure you want to reject the registration of <strong><?= htmlspecialchars($r['first_name'] . ' ' . $r['last_name']) ?></strong>?</p>

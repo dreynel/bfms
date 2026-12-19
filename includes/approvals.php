@@ -230,7 +230,7 @@ function process_approval_action($approvalId, $action, $userId, $userRole, $user
 
                 log_activity('Centralized Approval: Resident Approved', "Resident #{$docId} ({$approval['title']}) approved [Code: 777] by {$userName}");
             } elseif ($docType === 'assistance_program') {
-                $db->prepare("UPDATE assistance_programs SET status = 'Ongoing' WHERE id = ?")->execute([$docId]);
+                $db->prepare("UPDATE assistance_programs SET status = 'Ongoing', approved_by_captain_name = COALESCE(approved_by_captain_name, ?) WHERE id = ?")->execute([$userName, $docId]);
                 log_activity('Centralized Approval: Assistance Program Approved', "Program #{$docId} ({$approval['title']}) approved [Code: 777] by {$userName} and set to Ongoing.");
             }
 

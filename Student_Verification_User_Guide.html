@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple Guide to Checking the System Updates</title>
+<style>
+  @page {
+    size: A4;
+    margin: 14mm 14mm 16mm 14mm;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    color: #1e293b;
+    background: #ffffff;
+    margin: 0;
+    padding: 0;
+    font-size: 10.2pt;
+    line-height: 1.55;
+  }
+  .page-wrap {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 8px 4px;
+  }
+
+  /* Cover / Header Banner */
+  .doc-header {
+    background: linear-gradient(135deg, #052915 0%, #0d6338 65%, #15803d 100%);
+    color: #ffffff;
+    border-radius: 14px;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 16px;
+  }
+  .doc-header img {
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #ffffff;
+    border: 3px solid #fde047;
+    flex-shrink: 0;
+  }
+  .doc-header .eyebrow {
+    display: inline-block;
+    background: #fde047;
+    color: #052915;
+    font-weight: 800;
+    font-size: 7.5pt;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .doc-header h1 {
+    margin: 0 0 4px 0;
+    font-size: 14pt;
+    line-height: 1.24;
+    font-weight: 800;
+  }
+  .doc-header .sub {
+    font-size: 9.2pt;
+    color: #d1fae5;
+    margin: 0;
+  }
+
+  /* Intro Box */
+  .intro-box {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-left: 4px solid #0d6338;
+    border-radius: 10px;
+    padding: 11px 14px;
+    margin-bottom: 16px;
+    font-size: 9.6pt;
+  }
+  .intro-box strong { color: #064e3b; }
+
+  /* Section Card */
+  .section {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    break-inside: avoid;
+  }
+  .section-head {
+    background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+    border-bottom: 1px solid #e2e8f0;
+    border-top: 4px solid #0d6338;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: 11.5pt;
+    color: #064e3b;
+    font-weight: 800;
+  }
+  .section-head .tag {
+    background: #dcfce7;
+    color: #0d6338;
+    font-size: 7.5pt;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .section-body {
+    padding: 13px 16px;
+  }
+
+  /* Steps & Checklists */
+  .steps {
+    margin: 0 0 10px 0;
+    padding-left: 18px;
+  }
+  .steps li {
+    margin-bottom: 6px;
+  }
+  .checklist {
+    list-style: none;
+    padding: 9px 12px;
+    margin: 8px 0 0 0;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+  }
+  .checklist li {
+    margin-bottom: 6px;
+    font-size: 9.4pt;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .checklist li:last-child { margin-bottom: 0; }
+  .chk-box {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    border: 1.5px solid #0d6338;
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    background: #ffffff;
+  }
+
+  /* Visual Previews */
+  .mockup-frame {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 10px 0 12px 0;
+    background: #f8fafc;
+  }
+  .mockup-bar {
+    background: #0f172a;
+    color: #e2e8f0;
+    font-size: 7.8pt;
+    padding: 5px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .mockup-dots { display: flex; gap: 5px; }
+  .mockup-dots span { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .dot-r { background: #ef4444; }
+  .dot-y { background: #f59e0b; }
+  .dot-g { background: #22c55e; }
+  .mockup-content {
+    padding: 12px;
+    background: #f1f5f9;
+  }
+
+  /* Login Card Preview */
+  .ui-login-card {
+    background: #ffffff;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 14px 18px;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+  }
+  .ui-login-card img {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 2px solid #0d6338;
+    object-fit: cover;
+    margin-bottom: 6px;
+  }
+  .ui-login-card .title {
+    font-weight: 800;
+    font-size: 9.2pt;
+    color: #0f172a;
+    margin-bottom: 3px;
+  }
+  .ui-login-card .hint {
+    font-size: 8pt;
+    color: #64748b;
+    margin-bottom: 8px;
+  }
+  .ui-input {
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 5px 9px;
+    font-size: 8.2pt;
+    color: #64748b;
+    text-align: left;
+    margin-bottom: 6px;
+    background: #ffffff;
+  }
+  .ui-btn-green {
+    background: #0d6338;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 8.5pt;
+    padding: 6px 12px;
+    border-radius: 6px;
+    display: inline-block;
+  }
+
+  /* Role Table */
+  table.roles {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9pt;
+    margin: 8px 0 10px 0;
+  }
+  table.roles th, table.roles td {
+    border: 1px solid #e2e8f0;
+    padding: 7px 9px;
+    text-align: left;
+    vertical-align: top;
+  }
+  table.roles th {
+    background: #f0fdf4;
+    color: #064e3b;
+    font-weight: 700;
+  }
+  .pill {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 7.5pt;
+    font-weight: 700;
+  }
+  .pill-green { background: #dcfce7; color: #065f46; }
+  .pill-teal  { background: #ccfbf1; color: #115e59; }
+  .pill-amber { background: #fef3c7; color: #92400e; }
+  .pill-red   { background: #fee2e2; color: #991b1b; }
+
+  /* Pop-up Window Preview */
+  .ui-modal {
+    background: #ffffff;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    overflow: hidden;
+    max-width: 540px;
+    margin: 0 auto;
+    box-shadow: 0 8px 20px rgba(15,23,42,0.1);
+  }
+  .ui-modal-head {
+    background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 100%);
+    border-top: 4px solid #0f766e;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ui-modal-head-left { display: flex; align-items: center; gap: 10px; }
+  .ui-icon-badge {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: #ccfbf1;
+    color: #0f766e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 10pt;
+  }
+  .ui-modal-body { padding: 10px 14px; font-size: 8.2pt; }
+  .ui-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .ui-sec-label {
+    font-size: 7.2pt;
+    font-weight: 800;
+    color: #0d6338;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 5px;
+  }
+  .ui-modal-foot {
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    padding: 8px 14px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    font-size: 8pt;
+  }
+
+  /* 3-Step Offline Cards */
+  .offline-flow {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin: 8px 0 10px 0;
+  }
+  .flow-card {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-size: 8.5pt;
+  }
+  .flow-card .num {
+    display: inline-block;
+    background: #0d6338;
+    color: #fff;
+    font-weight: 800;
+    font-size: 7.5pt;
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-bottom: 4px;
+  }
+  .flow-card.offline-amber { background: #fffbeb; border-color: #fde68a; }
+  .flow-card.offline-amber .num { background: #d97706; }
+
+  .callout {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 9pt;
+    color: #78350f;
+    margin-top: 8px;
+  }
+  .kbd {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 8.5pt;
+    color: #0f172a;
+  }
+  .page-break { page-break-before: always; }
+  .footer-note {
+    text-align: center;
+    font-size: 8.2pt;
+    color: #64748b;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 8px;
+    margin-top: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <!-- COVER HEADER -->
+  <div class="doc-header">
+    <img src="assets/img/logo.jpg" alt="Official P.D. Monfort North Logo">
+    <div>
+      <div class="eyebrow">Simple Student Guide &bull; What Changed &amp; How to Check</div>
+      <h1>Smart Barangay Socio-Economic Profiling and Social Services Allocation System for P.D. Monfort North</h1>
+      <p class="sub">An easy, step-by-step checklist for students to check all new updates before presentation or defense.</p>
+    </div>
+  </div>
+
+  <div class="intro-box">
+    <strong>What Is Inside This Guide?</strong> This guide only covers the <strong>5 new updates</strong> added to the system:
+    <strong>(1) Official Barangay Logo</strong>, <strong>(2) Updated Project Title</strong>,
+    <strong>(3) Managing Barangay Officials &amp; Accounts</strong>, <strong>(4) Cleaner Pop-Up Window Designs</strong>,
+    and <strong>(5) Offline Data Collection for BHWs (including PWDs)</strong>.
+  </div>
+
+  <!-- UPDATE 1: LOGO & TITLE -->
+  <div class="section">
+    <div class="section-head">
+      <h2>1. Official Barangay Logo &amp; Updated System Title</h2>
+      <span class="tag">Logo &amp; Title</span>
+    </div>
+    <div class="section-body">
+      <p style="margin-top:0;">The official circular logo of <strong>P.D. Monfort North, Dumangas, Iloilo</strong> now appears across the website instead of the old green <strong>BL</strong> circle. The exact official title is now shown everywhere:</p>
+      <div style="background:#f8fafc;border:1px dashed #0d6338;border-radius:8px;padding:8px 12px;font-weight:700;color:#064e3b;text-align:center;margin-bottom:10px;font-size:9.6pt;">
+        "Smart Barangay Socio-Economic Profiling and Social Services Allocation System for P.D. Monfort North"
+      </div>
+
+      <!-- Visual Preview -->
+      <div class="mockup-frame">
+        <div class="mockup-bar">
+          <div class="mockup-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span>What You Should See on the Login Page</span>
+          <span>Website</span>
+        </div>
+        <div class="mockup-content">
+          <div class="ui-login-card">
+            <img src="assets/img/logo.jpg" alt="Logo Preview">
+            <div class="title">Smart Barangay Socio-Economic Profiling and Social Services Allocation System for P.D. Monfort North</div>
+            <div class="hint">System Login &bull; Barangay Officials, Health Workers &amp; Residents</div>
+            <div class="ui-input">Username or Email</div>
+            <div class="ui-input">Password</div>
+            <div class="ui-btn-green">Sign In</div>
+          </div>
+        </div>
+      </div>
+
+      <ul class="checklist">
+        <li><span class="chk-box"></span><span><strong>Browser Tab:</strong> Look at the top of your browser tab — you should see the small Barangay logo icon and the exact project title.</span></li>
+        <li><span class="chk-box"></span><span><strong>Homepage, Login &amp; Sign Up Pages:</strong> Check that the official logo and full title appear at the top, inside the login box, and at the bottom of the page.</span></li>
+        <li><span class="chk-box"></span><span><strong>After Logging In (Any Account):</strong> Check the left menu (sidebar), the top bar, the Dashboard heading, and the bottom footer.</span></li>
+        <li><span class="chk-box"></span><span><strong>Printable Pages:</strong> Open a Resident ID Card, Certificate, or Distribution Report and confirm the official logo is printed neatly at the top.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- UPDATE 2: OFFICIALS & USER ACCOUNTS -->
+  <div class="section">
+    <div class="section-head">
+      <h2>2. Barangay Officials &amp; User Account Management</h2>
+      <span class="tag">Who Can Manage Whom</span>
+    </div>
+    <div class="section-body">
+      <p style="margin-top:0;">Open <strong>Officials &amp; Users</strong> in the left menu. Each position can only manage the accounts allowed for their role:</p>
+
+      <table class="roles">
+        <thead>
+          <tr>
+            <th style="width:23%;">Position</th>
+            <th style="width:40%;">What They Are Allowed To Do</th>
+            <th style="width:37%;">How to Test It</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Barangay Captain</strong><br><span class="pill pill-green">Full Control</span></td>
+            <td>Can add, edit, change passwords, turn ON (Activate), turn OFF (Deactivate), and record resignation for the <strong>Barangay Secretary</strong>, Treasurer, and all BHWs.</td>
+            <td>Log in as <strong>Captain</strong> &rarr; open <strong>Officials &amp; Users</strong> &rarr; click <em>Edit / Access</em> or <em>Deactivate / Activate</em> on the Secretary's card.</td>
+          </tr>
+          <tr>
+            <td><strong>Barangay Secretary</strong><br><span class="pill pill-teal">Limited Control</span></td>
+            <td>Can manage <strong>Treasurer</strong> and <strong>BHW</strong> accounts only. <strong>Cannot</strong> edit, add, or turn off the Captain or Secretary accounts.</td>
+            <td>Log in as <strong>Secretary</strong> &rarr; check that the Captain &amp; Secretary cards say <strong>Captain Managed</strong> (no edit/deactivate buttons).</td>
+          </tr>
+          <tr>
+            <td><strong>Treasurer, BHW &amp; Resident</strong><br><span class="pill pill-red">No Access</span></td>
+            <td>Cannot open the Officials &amp; Users page at all.</td>
+            <td>Log in as <strong>Treasurer</strong> or <strong>BHW</strong> &rarr; confirm the <em>Officials &amp; Users</em> menu is hidden and blocked.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <ol class="steps">
+        <li><strong>Check Turning Off an Account:</strong> Log in as <strong>Captain</strong> and click <strong>Deactivate</strong> on the Secretary (or a BHW). Log out and try logging in with that account — the system should block them from entering. Log back in as Captain and click <strong>Activate</strong> to let them in again.</li>
+        <li><strong>What If the Captain Changes or Resigns?</strong> The current Captain creates a new <em>Punong Barangay (Barangay Captain)</em> account first. Then the new Captain logs in and clicks <strong>Resign</strong> or <strong>Deactivate</strong> on the old Captain's card. This way, the barangay can never get locked out.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="page-break"></div>
+
+  <!-- UPDATE 3: CLEANER POP-UP WINDOW DESIGNS -->
+  <div class="section">
+    <div class="section-head">
+      <h2>3. Cleaner Pop-Up Window (Form) Designs</h2>
+      <span class="tag">Visual Fixes</span>
+    </div>
+    <div class="section-body">
+      <p style="margin-top:0;">All pop-up windows across the system (Adding/Editing Officials, Approving Residents, Archiving, Deleting, Issuing Certificates, and Releasing Ayuda) were updated to look clean, neat, and easy to read:</p>
+
+      <!-- Visual Preview -->
+      <div class="mockup-frame">
+        <div class="mockup-bar">
+          <div class="mockup-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span>What the Updated "Edit Official" Pop-Up Looks Like</span>
+          <span>Clean Design</span>
+        </div>
+        <div class="mockup-content">
+          <div class="ui-modal">
+            <div class="ui-modal-head">
+              <div class="ui-modal-head-left">
+                <div class="ui-icon-badge">&#9881;</div>
+                <div>
+                  <div style="font-weight:800;font-size:9.2pt;color:#134e4a;">Manage Barangay Secretary Account</div>
+                  <div style="font-size:7.6pt;color:#64748b;">Update official details, login credentials, term dates, and account access</div>
+                </div>
+              </div>
+              <div style="font-size:11pt;color:#64748b;font-weight:700;">&times;</div>
+            </div>
+            <div class="ui-modal-body">
+              <div class="ui-sec-label">1. Official Information</div>
+              <div class="ui-grid-2">
+                <div class="ui-input">Full Name: Ms. Annielor Gulbique</div>
+                <div class="ui-input">Committee: Records &amp; Administration</div>
+              </div>
+              <div class="ui-sec-label">2. Account Access &amp; Credentials</div>
+              <div class="ui-grid-2">
+                <div class="ui-input">Username: secretary</div>
+                <div class="ui-input">Status: Active (Can Log In)</div>
+              </div>
+              <div class="ui-sec-label">3. Term of Office</div>
+              <div class="ui-grid-2" style="margin-bottom:0;">
+                <div class="ui-input">Term Start: 2023-11-01</div>
+                <div class="ui-input">Term End: 2026-11-30</div>
+              </div>
+            </div>
+            <div class="ui-modal-foot">
+              <span style="padding:4px 10px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;">Cancel</span>
+              <span class="ui-btn-green" style="padding:4px 12px;font-size:8pt;">Save Account Changes</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ul class="checklist">
+        <li><span class="chk-box"></span><span>Click <strong>Create / Assign Official Account</strong> and <strong>Edit / Access</strong> on any official or BHW &rarr; check that the top header is light and clean (not a heavy dark bar), the close <strong>&times;</strong> button is easy to see, and the form fields are neatly arranged in two columns.</span></li>
+        <li><span class="chk-box"></span><span>Open other pop-up windows (like <strong>Archive</strong>, <strong>Delete</strong>, <strong>Approve</strong>, or <strong>Disburse Ayuda</strong>) &rarr; check that they all follow the same clean look.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- UPDATE 4: OFFLINE MODE FOR BHWs -->
+  <div class="section">
+    <div class="section-head">
+      <h2>4. Offline Data Collection for BHWs (Households &amp; PWDs)</h2>
+      <span class="tag">Works Without Internet</span>
+    </div>
+    <div class="section-body">
+      <p style="margin-top:0;">This feature lets <strong>Barangay Health Workers (BHWs)</strong> visit houses in remote areas with <strong>no internet signal</strong>, record household details and <strong>Persons with Disabilities (PWDs)</strong>, save everything on their phone or laptop, and automatically upload it once internet returns.</p>
+
+      <div class="offline-flow">
+        <div class="flow-card">
+          <div class="num">STEP 1 &bull; WITH INTERNET</div>
+          <div style="font-weight:700;margin-bottom:3px;">Open Page Before Leaving</div>
+          Log in as a BHW and open <strong>Offline Field Collect</strong> once while you still have signal. The page is now saved on your device.
+        </div>
+        <div class="flow-card offline-amber">
+          <div class="num">STEP 2 &bull; NO INTERNET</div>
+          <div style="font-weight:700;margin-bottom:3px;">Collect Households &amp; PWDs</div>
+          Even with no signal or in Airplane Mode, fill out Household Visits and Resident / <strong>PWD</strong> forms. Everything saves safely on your device.
+        </div>
+        <div class="flow-card">
+          <div class="num">STEP 3 &bull; BACK ONLINE</div>
+          <div style="font-weight:700;margin-bottom:3px;">Automatic Upload</div>
+          When internet returns, the system automatically sends all saved records to the main database — with <strong>no lost data</strong> and <strong>no duplicates</strong>.
+        </div>
+      </div>
+
+      <p style="margin:6px 0 4px 0;font-weight:700;color:#064e3b;">Step-by-Step Way to Test Offline Mode:</p>
+      <ol class="steps">
+        <li><strong>Log in as any BHW</strong> (for example, <strong>BHW Proper</strong>) and click <strong>Offline Field Collect</strong> in the left menu (or the yellow button on the BHW Dashboard).</li>
+        <li><strong>Turn Off Your Internet to Test:</strong>
+          <ul>
+            <li><em>On a Phone:</em> Turn ON <strong>Airplane Mode</strong> (or turn off Wi-Fi and Mobile Data).</li>
+            <li><em>On a Laptop:</em> Disconnect from Wi-Fi (or press <span class="kbd">F12</span> &rarr; click <strong>Network</strong> &rarr; choose <strong>Offline</strong>).</li>
+          </ul>
+        </li>
+        <li>Look at the top banner — it will turn yellow and say <strong>"Offline Mode — Saving Locally on Device"</strong>. Try refreshing the page (<span class="kbd">F5</span>) — the page will still open even without internet!</li>
+        <li><strong>Tab 1 (Household Visit):</strong> Type a sample address (like <em>Purok 5, Test House</em>), pick the house details, click <strong>+ PWD Member in House</strong>, and click <strong>Save Household &amp; Add Members</strong>.</li>
+        <li><strong>Tab 2 (Resident &amp; PWD Profile):</strong> The house you just saved is already selected! Type a sample resident's name and birthday, turn ON the <strong>Person with Disability (PWD)</strong> switch, pick a <em>Type of Disability</em>, enter a <em>PWD ID Number</em> and <em>Assistive Needs</em>, and click <strong>Save Resident Profile Locally</strong>.</li>
+        <li><strong>Tab 3 (Local Queue &amp; Sync):</strong> You will see your saved household and PWD resident waiting with a <span class="pill pill-amber">Pending Sync</span> label.</li>
+        <li><strong>Turn Your Internet Back ON:</strong> Reconnect Wi-Fi / turn off Airplane Mode. Within a few seconds, the system will automatically upload both records and change their status to <span class="pill pill-green">Synced</span>!</li>
+        <li><strong>Double-Check the Main Lists:</strong> Open <strong>My Sitio Residents</strong> and <strong>Households &amp; BHW Docs</strong> — your new household and PWD resident will be there, saved cleanly with <strong>no duplicates</strong>.</li>
+      </ol>
+
+      <div class="callout">
+        <strong>Friendly Tip for Your Presentation:</strong> Always open the <strong>Offline Field Collect</strong> page <em>once while connected to the internet</em> before turning on Airplane Mode or disconnecting Wi-Fi. This allows the browser to save the page on the phone or laptop first.
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    <strong>Smart Barangay Socio-Economic Profiling and Social Services Allocation System for P.D. Monfort North</strong><br>
+    Barangay Lublub (P.D. Monfort North), Municipality of Dumangas, Province of Iloilo &bull; Student Guide
+  </div>
+
+</div>
+</body>
+</html>

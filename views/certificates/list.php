@@ -200,9 +200,15 @@ $allResidents = $db->query("SELECT id, first_name, last_name, resident_code, sit
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <form action="" method="POST" class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
             <input type="hidden" name="action" value="issue_certificate">
-            <div class="modal-header bg-success text-white py-3 px-4 flex-shrink-0">
-                <h5 class="modal-title fw-bold">Issue Official Barangay Certificate</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            <div class="modal-header bg-success flex-shrink-0">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="modal-header-icon icon-emerald"><i class="bi bi-file-earmark-check-fill"></i></div>
+                    <div>
+                        <h5 class="modal-title mb-0">Issue Official Barangay Certificate</h5>
+                        <div class="small text-muted">Select verified resident and document details to generate</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-4" style="overflow-y: auto; -webkit-overflow-scrolling: touch;">
                 <div class="mb-3">

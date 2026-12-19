@@ -22,6 +22,8 @@ if (isset($_GET['quick_login'])) {
             $pendingNotice = "The account '{$user['full_name']}' is currently PENDING APPROVAL by the Barangay Secretary.";
         } elseif ($user['status'] === 'rejected') {
             $error = "This account registration was rejected by the Barangay Office.";
+        } elseif ($user['status'] === 'suspended') {
+            $error = "The account '{$user['full_name']}' has been deactivated. Please contact the Barangay Captain or Barangay Office.";
         } else {
             $_SESSION['user'] = [
                 'id' => $user['id'],
@@ -89,6 +91,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login | <?= APP_NAME ?></title>
+    <link rel="icon" type="image/jpeg" href="<?= htmlspecialchars(app_logo_url()) ?>">
+    <link rel="apple-touch-icon" href="<?= htmlspecialchars(app_logo_url()) ?>">
+    <link rel="manifest" href="<?= url('manifest.json') ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -102,7 +107,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom border-success border-3">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center gap-2" href="<?= url() ?>">
-            <span class="badge bg-success rounded-circle p-2">BL</span>
+            <?= render_barangay_logo(40, 'border border-2 border-success-subtle') ?>
             <div>
                 <strong class="d-block lh-1 text-white"><?= BRGY_NAME ?></strong>
                 <small class="text-white-50" style="font-size: 0.72rem;"><?= BRGY_SUBTITLE ?></small>
@@ -137,11 +142,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <!-- Login Card -->
             <div class="card shadow-lg border-0 rounded-4 overflow-hidden mb-4">
                 <div class="card-header bg-white text-center py-4 border-bottom">
-                    <div class="rounded-circle bg-success text-white mx-auto d-flex align-items-center justify-content-center mb-2 shadow-sm" style="width: 58px; height: 58px; font-size: 1.6rem;">
-                        <i class="bi bi-shield-lock-fill"></i>
+                    <div class="mx-auto mb-2 d-inline-block">
+                        <?= render_barangay_logo(76, 'border border-3 border-success') ?>
                     </div>
-                    <h4 class="fw-bold text-dark mb-0">System Login</h4>
-                    <p class="text-muted small mb-0">Barangay Officials, Health Workers & Residents</p>
+                    <h5 class="fw-bold text-dark mb-1 px-2" style="font-size: 1.05rem;"><?= htmlspecialchars(APP_SYSTEM_TITLE) ?></h5>
+                    <p class="text-muted small mb-0">System Login &bull; Barangay Officials, Health Workers &amp; Residents</p>
                 </div>
 
                 <div class="card-body p-4 p-md-4">
@@ -250,7 +255,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 
 <footer class="py-3 bg-white border-top text-center text-muted small mt-auto">
-    &copy; <?= date('Y') ?> <?= BRGY_NAME ?>, <?= BRGY_SUBTITLE ?>. BFMS Social Services Platform.
+    <div class="container d-flex align-items-center justify-content-center gap-2 flex-wrap">
+        <?= render_barangay_logo(22, 'border border-success-subtle') ?>
+        <span>&copy; <?= date('Y') ?> <strong><?= htmlspecialchars(APP_SYSTEM_TITLE) ?></strong></span>
+    </div>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

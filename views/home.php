@@ -34,7 +34,10 @@ $programs = $db->query("
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= BRGY_NAME ?> | <?= BRGY_SUBTITLE ?> - Social Services & Resident Portal</title>
+    <title><?= htmlspecialchars(APP_SYSTEM_TITLE) ?></title>
+    <link rel="icon" type="image/jpeg" href="<?= htmlspecialchars(app_logo_url()) ?>">
+    <link rel="apple-touch-icon" href="<?= htmlspecialchars(app_logo_url()) ?>">
+    <link rel="manifest" href="<?= url('manifest.json') ?>">
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -73,9 +76,7 @@ $programs = $db->query("
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top border-bottom border-success border-3">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center gap-2" href="<?= url() ?>">
-            <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm" style="width: 42px; height: 42px; font-size: 1.1rem; border: 2px solid #34d399;">
-                BL
-            </div>
+            <?= render_barangay_logo(44, 'border border-2 border-success-subtle') ?>
             <div>
                 <strong class="d-block lh-1 text-white"><?= BRGY_NAME ?></strong>
                 <small class="text-white-50" style="font-size: 0.72rem;"><?= BRGY_SUBTITLE ?></small>
@@ -122,15 +123,17 @@ $programs = $db->query("
     <div class="container position-relative">
         <div class="row align-items-center g-5">
             <div class="col-lg-7">
-                <span class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill mb-3 shadow-sm">
-                    <i class="bi bi-shield-heart-fill me-1"></i> OFFICIAL SOCIAL SERVICES & PROFILING PORTAL
-                </span>
-                <h1 class="display-4 fw-bold lh-sm mb-3">
-                    Barangay Lublub <br>
-                    <span class="text-emerald-300" style="color: #6ee7b7;">(P.D. Monfort North)</span>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <?= render_barangay_logo(68, 'border border-3 border-warning shadow') ?>
+                    <span class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill shadow-sm text-wrap text-start">
+                        <i class="bi bi-shield-heart-fill me-1"></i> OFFICIAL BARANGAY SYSTEM PORTAL
+                    </span>
+                </div>
+                <h1 class="display-6 fw-bold lh-sm mb-3">
+                    <?= htmlspecialchars(APP_SYSTEM_TITLE) ?>
                 </h1>
-                <p class="lead text-white-50 mb-4 fs-5">
-                    Municipality of Dumangas, Province of Iloilo. Dedicated to targeted social welfare, inclusive resident profiling, fast assistance distribution, and transparent community governance across all 7 Sitios.
+                <p class="lead text-white-50 mb-4 fs-6">
+                    <?= BRGY_NAME ?> (<?= BRGY_SUBTITLE ?>). Dedicated to targeted social welfare, inclusive socio-economic resident profiling, offline BHW field collection, and transparent community governance across all 7 Sitios.
                 </p>
 
                 <div class="d-flex flex-wrap gap-3">
@@ -364,11 +367,11 @@ $programs = $db->query("
         <div class="row g-4 mb-4">
             <div class="col-lg-5">
                 <div class="d-flex align-items-center gap-2 mb-2">
-                    <span class="badge bg-success rounded-circle p-2 fs-5">BL</span>
+                    <?= render_barangay_logo(40, 'border border-2 border-success-subtle') ?>
                     <h5 class="fw-bold text-white mb-0"><?= BRGY_NAME ?></h5>
                 </div>
                 <p class="text-white-50 small mb-2"><?= BRGY_SUBTITLE ?>, Municipality of Dumangas, Province of Iloilo &bull; ZIP 5006</p>
-                <p class="text-white-50 small mb-0">Barangay Facility & Social Services Management System (BFMS)</p>
+                <p class="text-white-50 small mb-0"><?= htmlspecialchars(APP_SYSTEM_TITLE) ?></p>
             </div>
             <div class="col-lg-3">
                 <h6 class="fw-bold text-success text-uppercase mb-3">Emergency Hotlines</h6>

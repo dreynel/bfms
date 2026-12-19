@@ -51,11 +51,14 @@ if (!$resident) {
 </div>
 
 <div class="cert-container">
-    <div class="cert-header">
-        <div style="font-size: 0.85rem; text-transform: uppercase;">Republic of the Philippines</div>
-        <div style="font-size: 0.85rem;">Province of Iloilo &bull; Municipality of Dumangas</div>
-        <h4>BARANGAY LUBLUB (P.D. MONFORT NORTH)</h4>
-        <div style="font-size: 0.82rem; font-style: italic; color: #047857;">Office of the Punong Barangay</div>
+    <div class="cert-header d-flex align-items-center justify-content-center gap-3">
+        <?= render_barangay_logo(66, 'border border-2 border-success') ?>
+        <div>
+            <div style="font-size: 0.85rem; text-transform: uppercase;">Republic of the Philippines</div>
+            <div style="font-size: 0.85rem;">Province of Iloilo &bull; Municipality of Dumangas</div>
+            <h4>BARANGAY LUBLUB (P.D. MONFORT NORTH)</h4>
+            <div style="font-size: 0.82rem; font-style: italic; color: #047857;">Office of the Punong Barangay</div>
+        </div>
     </div>
 
     <div class="row g-0">

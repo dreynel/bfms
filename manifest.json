@@ -1,0 +1,17 @@
+{
+  "name": "Smart Barangay Socio-Economic Profiling and Social Services Allocation System for P.D. Monfort North",
+  "short_name": "P.D. Monfort North",
+  "description": "Official Barangay Socio-Economic Profiling, Social Services Allocation, and Offline BHW Field Data Collection System for P.D. Monfort North, Dumangas, Iloilo.",
+  "start_url": "index.php?page=bhw/offline",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0d6338",
+  "icons": [
+    {
+      "src": "assets/img/logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

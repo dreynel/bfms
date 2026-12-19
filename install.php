@@ -83,6 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Database Setup Wizard | <?= APP_NAME ?></title>
+    <link rel="icon" type="image/jpeg" href="<?= htmlspecialchars(app_logo_url()) ?>">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
@@ -92,9 +93,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="col-lg-7">
             <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
                 <div class="card-header bg-success text-white p-4 text-center" style="background: linear-gradient(135deg, #0d6338 0%, #15803d 100%);">
-                    <div class="rounded-circle bg-white text-success mx-auto d-inline-flex p-2 mb-2 fw-bold" style="width: 44px; height: 44px; align-items: center; justify-content: center;">BL</div>
-                    <h4 class="fw-bold mb-1">BFMS Database Installer & Setup Wizard</h4>
-                    <small class="text-white-50"><?= BRGY_NAME ?>, <?= BRGY_SUBTITLE ?></small>
+                    <div class="mb-2"><?= render_barangay_logo(56, 'border border-2 border-white') ?></div>
+                    <h5 class="fw-bold mb-1"><?= htmlspecialchars(APP_SYSTEM_TITLE) ?></h5>
+                    <small class="text-white-50">Database Installer &amp; Setup Wizard &bull; <?= BRGY_NAME ?>, <?= BRGY_SUBTITLE ?></small>
                 </div>
 
                 <div class="card-body p-4 p-md-5 bg-white">

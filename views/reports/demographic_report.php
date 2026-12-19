@@ -96,7 +96,7 @@ $pwdTypes = $db->query("
     </div>
     <div class="col-6 col-md-3">
         <div class="card p-3 border-0 shadow-sm bg-white">
-            <span class="text-danger small fw-semibold text-uppercase">Solo Mothers / Parents</span>
+            <span class="text-danger small fw-semibold text-uppercase">Solo Parents</span>
             <h3 class="fw-bold text-danger mb-0 mt-1"><?= number_format($totals['solo_parents']) ?></h3>
             <small class="text-muted"><?= ($totals['total_pop'] > 0) ? round(($totals['solo_parents'] / $totals['total_pop']) * 100, 1) : 0 ?>% of Population</small>
         </div>
@@ -126,7 +126,7 @@ $pwdTypes = $db->query("
                     <th class="text-center">Male</th>
                     <th class="text-center">Female</th>
                     <th class="text-center">PWD</th>
-                    <th class="text-center">Solo Mother</th>
+                    <th class="text-center">Solo Parent</th>
                     <th class="text-center">Indigent</th>
                     <th class="text-center">Senior</th>
                     <th class="text-center">4Ps</th>

@@ -75,8 +75,13 @@ $totalDisbursed = array_sum(array_map(fn($b) => ($b['status'] === 'Claimed') ? (
             <h3 class="fw-bold text-dark mb-0"><?= htmlspecialchars($program['title']) ?></h3>
         </div>
         <div class="d-flex gap-2">
-            <a href="<?= url('reports/print?program_id=' . $program['id']) ?>" target="_blank" class="btn btn-outline-dark fw-semibold shadow-sm">
-                <i class="bi bi-printer me-1"></i> Print Audit Payroll
+            <?php if (in_array($role, ['captain', 'secretary'])): ?>
+                <a href="<?= url('social_services/edit?id=' . $program['id']) ?>" class="btn btn-outline-primary fw-semibold shadow-sm">
+                    <i class="bi bi-pencil me-1"></i> Edit Program
+                </a>
+            <?php endif; ?>
+            <a href="<?= url('reports/print_report?program_id=' . $program['id']) ?>" target="_blank" class="btn btn-outline-dark fw-semibold shadow-sm">
+                <i class="bi bi-printer me-1"></i> Print Audit Report
             </a>
             <?php if ($role === 'treasurer' && $program['status'] === 'Ongoing'): ?>
                 <a href="<?= url('social_services/distribute?program_id=' . $program['id']) ?>" class="btn btn-primary fw-bold shadow-sm">
@@ -133,9 +138,15 @@ $totalDisbursed = array_sum(array_map(fn($b) => ($b['status'] === 'Claimed') ? (
                             <input type="hidden" name="approval_id" value="<?= $approval['id'] ?>">
                             <input type="hidden" name="redirect_to" value="social_services/view?id=<?= $program['id'] ?>">
 
-                            <div class="modal-header bg-danger text-white border-0 py-3">
-                                <h5 class="modal-title fw-bold">Reject Program [555]</h5>
-                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            <div class="modal-header bg-danger">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="modal-header-icon icon-crimson"><i class="bi bi-x-circle-fill"></i></div>
+                                    <div>
+                                        <h5 class="modal-title mb-0">Reject Program [555]</h5>
+                                        <div class="small text-muted">Specify the official reason for rejecting this program</div>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
                             <div class="modal-body p-4">
                                 <label class="form-label fw-bold text-danger">Reason for Rejection <span class="text-danger">*</span></label>
@@ -178,6 +189,27 @@ $totalDisbursed = array_sum(array_map(fn($b) => ($b['status'] === 'Claimed') ? (
                 <div class="col-12 border-top pt-2 mt-2">
                     <span class="text-muted small d-block">Program Purpose / Objectives:</span>
                     <div class="text-dark"><?= nl2br(htmlspecialchars($program['description'])) ?></div>
+                </div>
+                <div class="col-12 border-top pt-3 mt-2">
+                    <span class="text-muted small d-block fw-bold text-uppercase mb-2"><i class="bi bi-pen-fill text-primary me-1"></i>Program Signatories</span>
+                    <div class="row g-2 small">
+                        <div class="col-md-3">
+                            <span class="text-muted d-block">Barangay Treasurer:</span>
+                            <strong class="text-dark"><?= htmlspecialchars($program['treasurer_name'] ?: get_active_official_name('Treasurer', 'treasurer_name', 'N/A')) ?></strong>
+                        </div>
+                        <div class="col-md-3">
+                            <span class="text-muted d-block">Barangay Secretary:</span>
+                            <strong class="text-dark"><?= htmlspecialchars($program['secretary_name'] ?: get_active_official_name('Secretary', 'secretary_name', 'N/A')) ?></strong>
+                        </div>
+                        <div class="col-md-3">
+                            <span class="text-muted d-block">Approved By (Barangay Captain):</span>
+                            <strong class="text-success"><?= htmlspecialchars($program['approved_by_captain_name'] ?: ($approvalOrder == 777 ? get_active_official_name('Punong Barangay', 'captain_name', 'Hon. Eliseo Rodriguez') : 'Pending Approval')) ?></strong>
+                        </div>
+                        <div class="col-md-3">
+                            <span class="text-muted d-block">Treasurer Responsible for Release:</span>
+                            <strong class="text-dark"><?= htmlspecialchars($program['release_secretary_name'] ?: ($program['treasurer_name'] ?: get_active_official_name('Treasurer', 'treasurer_name', 'N/A'))) ?></strong>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -269,6 +301,7 @@ $totalDisbursed = array_sum(array_map(fn($b) => ($b['status'] === 'Claimed') ? (
                                     <?= status_badge($b['status']) ?>
                                     <?php if ($b['status'] === 'Claimed'): ?>
                                         <small class="d-block text-muted"><?= format_datetime($b['claimed_at']) ?></small>
+                                        <small class="d-block text-success fw-semibold">Released by: <?= htmlspecialchars($b['released_by_name'] ?: ($b['releaser_name'] ?? 'Staff')) ?></small>
                                     <?php endif; ?>
                                 </td>
                             </tr>

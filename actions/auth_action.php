@@ -18,6 +18,9 @@ if (isset($_GET['quick_login'])) {
         } elseif ($user['status'] === 'rejected') {
             set_flash('danger', "This account registration was rejected by the Barangay Office.");
             redirect('auth/login');
+        } elseif ($user['status'] !== 'active') {
+            set_flash('danger', "This account ({$user['full_name']}) has been disabled or deactivated.");
+            redirect('auth/login');
         } else {
             $_SESSION['user'] = [
                 'id' => $user['id'],
@@ -54,6 +57,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             redirect('auth/login');
         } elseif ($user['status'] === 'rejected') {
             set_flash('danger', "Your account registration was not approved. Please visit the Barangay Hall.");
+            redirect('auth/login');
+        } elseif ($user['status'] !== 'active') {
+            set_flash('danger', "Your account has been disabled or deactivated. Please contact the Barangay Office.");
             redirect('auth/login');
         } else {
             $_SESSION['user'] = [

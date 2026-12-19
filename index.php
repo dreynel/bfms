@@ -48,6 +48,9 @@ $routes = [
     'dashboard'                    => ['file' => 'views/dashboard.php', 'layout' => 'portal', 'roles' => ['captain', 'secretary', 'treasurer', 'bhw', 'resident']],
     'sitios'                       => ['file' => 'views/sitios.php', 'layout' => 'portal', 'roles' => ['captain', 'secretary']],
     'officials'                    => ['file' => 'views/officials.php', 'layout' => 'portal', 'roles' => ['captain', 'secretary']],
+    'users'                        => ['file' => 'views/officials.php', 'layout' => 'portal', 'roles' => ['captain', 'secretary']],
+    'maintenance'                  => ['file' => 'views/maintenance/categories.php', 'layout' => 'portal', 'roles' => ['captain', 'secretary']],
+    'maintenance/categories'       => ['file' => 'views/maintenance/categories.php', 'layout' => 'portal', 'roles' => ['captain', 'secretary']],
 
     // Authentication
     'auth/login'                   => ['file' => 'views/auth/login.php', 'layout' => 'standalone'],
@@ -59,7 +62,7 @@ $routes = [
     'residents/list'               => ['file' => 'views/residents/list.php', 'layout' => 'portal', 'roles' => ['captain', 'secretary', 'treasurer', 'bhw']],
     'residents/view'               => ['file' => 'views/residents/view.php', 'layout' => 'portal', 'roles' => ['captain', 'secretary', 'treasurer', 'bhw', 'resident']],
     'residents/add'                => ['file' => 'views/residents/add.php', 'layout' => 'portal', 'roles' => ['bhw']],
-    'residents/edit'               => ['file' => 'views/residents/edit.php', 'layout' => 'portal', 'roles' => ['bhw']],
+    'residents/edit'               => ['file' => 'views/residents/edit.php', 'layout' => 'portal', 'roles' => ['captain', 'secretary', 'bhw']],
     'residents/approvals'          => ['file' => 'views/residents/approvals.php', 'layout' => 'portal', 'roles' => ['secretary']],
     'residents/id_card'            => ['file' => 'prints/resident_id_card.php', 'layout' => 'standalone'],
     'residents/my_profile'         => ['file' => 'views/residents/my_profile.php', 'layout' => 'portal', 'roles' => ['resident', 'captain', 'secretary', 'bhw']],
@@ -71,6 +74,10 @@ $routes = [
     'households/view'              => ['file' => 'views/households/view.php', 'layout' => 'portal', 'roles' => ['captain', 'secretary', 'treasurer', 'bhw', 'resident']],
     'households/edit'              => ['file' => 'views/households/edit.php', 'layout' => 'portal', 'roles' => ['bhw']],
 
+    // BHW Offline Field Data Collection & Auto-Sync (Strictly BHW)
+    'bhw/offline'                  => ['file' => 'views/bhw/offline_collect.php', 'layout' => 'portal', 'roles' => ['bhw']],
+    'bhw/sync'                     => ['file' => 'actions/offline_sync_action.php', 'layout' => 'standalone', 'roles' => ['bhw']],
+
     // Centralized Approvals & Chart of Authority
     'approvals'                    => ['file' => 'views/approvals/index.php', 'layout' => 'portal', 'roles' => ['captain', 'secretary']],
     'approvals/list'               => ['file' => 'views/approvals/index.php', 'layout' => 'portal', 'roles' => ['captain', 'secretary']],
@@ -80,15 +87,10 @@ $routes = [
     'social_services'              => ['file' => 'views/social_services/list.php', 'layout' => 'portal', 'roles' => ['captain', 'secretary', 'treasurer', 'resident']],
     'social_services/list'         => ['file' => 'views/social_services/list.php', 'layout' => 'portal', 'roles' => ['captain', 'secretary', 'treasurer', 'resident']],
     'social_services/create'       => ['file' => 'views/social_services/create.php', 'layout' => 'portal', 'roles' => ['secretary']],
+    'social_services/edit'         => ['file' => 'views/social_services/edit.php', 'layout' => 'portal', 'roles' => ['captain', 'secretary']],
     'social_services/view'         => ['file' => 'views/social_services/view.php', 'layout' => 'portal', 'roles' => ['captain', 'secretary', 'treasurer']],
     'social_services/distribute'   => ['file' => 'views/social_services/distribute.php', 'layout' => 'portal', 'roles' => ['treasurer']],
-
-    // Certificates & Clearances
-    'certificates'                 => ['file' => 'views/certificates/list.php', 'layout' => 'portal', 'roles' => ['captain', 'secretary', 'resident']],
-    'certificates/list'            => ['file' => 'views/certificates/list.php', 'layout' => 'portal', 'roles' => ['captain', 'secretary', 'resident']],
-    'certificates/print_clearance' => ['file' => 'prints/certificate_clearance.php', 'layout' => 'standalone'],
-    'certificates/print_indigency' => ['file' => 'prints/certificate_indigency.php', 'layout' => 'standalone'],
-    'certificates/print_residency' => ['file' => 'prints/certificate_residency.php', 'layout' => 'standalone'],
+    'social_services/released'     => ['file' => 'views/social_services/released.php', 'layout' => 'portal', 'roles' => ['captain', 'secretary', 'treasurer']],
 
     // Reports & Audits
     'reports/distribution'         => ['file' => 'views/reports/distribution.php', 'layout' => 'portal', 'roles' => ['captain', 'secretary', 'treasurer']],
@@ -98,7 +100,7 @@ $routes = [
     'reports/profiling'            => ['file' => 'views/reports/profiling_summary.php', 'layout' => 'portal', 'roles' => ['captain', 'secretary']],
     'reports/profiling_summary'    => ['file' => 'views/reports/profiling_summary.php', 'layout' => 'portal', 'roles' => ['captain', 'secretary']],
     'reports/print'                => ['file' => 'prints/audit_payroll.php', 'layout' => 'standalone'],
-    'reports/print_report'         => ['file' => 'prints/audit_payroll.php', 'layout' => 'standalone'],
+    'reports/print_report'         => ['file' => 'views/reports/print_report.php', 'layout' => 'standalone', 'roles' => ['captain', 'secretary', 'treasurer']],
 ];
 
 // 3. Resolve Target Route

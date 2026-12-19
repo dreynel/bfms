@@ -153,6 +153,9 @@ switch ($category) {
     case 'senior':
         $sql .= " AND r.is_senior = 1";
         break;
+    case 'low_income_senior':
+        $sql .= " AND r.is_senior = 1 AND (r.is_indigent = 1 OR r.monthly_income <= 10000)";
+        break;
     case '4ps':
         $sql .= " AND r.is_4ps = 1";
         break;
@@ -183,6 +186,7 @@ $countQuery = "SELECT
     SUM(CASE WHEN is_solo_parent = 1 THEN 1 ELSE 0 END) as solo_count,
     SUM(CASE WHEN is_indigent = 1 THEN 1 ELSE 0 END) as indigent_count,
     SUM(CASE WHEN is_senior = 1 THEN 1 ELSE 0 END) as senior_count,
+    SUM(CASE WHEN is_senior = 1 AND (is_indigent = 1 OR monthly_income <= 10000) THEN 1 ELSE 0 END) as low_income_senior_count,
     SUM(CASE WHEN is_4ps = 1 THEN 1 ELSE 0 END) as fourps_count,
     SUM(CASE WHEN is_student = 1 THEN 1 ELSE 0 END) as student_count,
     SUM(CASE WHEN medical_conditions IS NOT NULL AND medical_conditions != '' THEN 1 ELSE 0 END) as medical_count
@@ -201,15 +205,16 @@ $archivedCount = (int)$db->query($archivedCountQuery)->fetchColumn();
 
 // Category Label Definitions
 $categoryLabels = [
-    'pwd'         => 'Persons with Disability (PWD)',
-    'solo_parent' => 'Solo Parents / Single Mothers',
-    'indigent'    => 'Indigent Families',
-    'senior'      => 'Senior Citizens (60+ yrs)',
-    '4ps'         => '4Ps Program Beneficiaries',
-    'student'     => 'Students / Learners',
-    'voter'       => 'Registered Voters',
-    'youth'       => 'Youth (15-30 yrs)',
-    'medical'     => 'Medical / Chronic Illness Alerts'
+    'pwd'               => 'Persons with Disability (PWD)',
+    'solo_parent'       => 'Solo Parents',
+    'indigent'          => 'Indigent Families',
+    'senior'            => 'Senior Citizens (60+ yrs)',
+    'low_income_senior' => 'Low-Income Senior Citizens (60+)',
+    '4ps'               => '4Ps Program Beneficiaries',
+    'student'           => 'Students / Learners',
+    'voter'             => 'Registered Voters',
+    'youth'             => 'Youth (15-30 yrs)',
+    'medical'           => 'Medical / Chronic Illness Alerts'
 ];
 ?>
 
@@ -369,9 +374,10 @@ $categoryLabels = [
                     <select name="category" class="form-select">
                         <option value="">-- All Welfare Sectors --</option>
                         <option value="pwd" <?= ($category === 'pwd') ? 'selected' : '' ?>>Persons with Disability (PWD)</option>
-                        <option value="solo_parent" <?= ($category === 'solo_parent') ? 'selected' : '' ?>>Solo Mother / Parent</option>
+                        <option value="solo_parent" <?= ($category === 'solo_parent') ? 'selected' : '' ?>>Solo Parent</option>
                         <option value="indigent" <?= ($category === 'indigent') ? 'selected' : '' ?>>Indigent Families</option>
                         <option value="senior" <?= ($category === 'senior') ? 'selected' : '' ?>>Senior Citizens (60+)</option>
+                        <option value="low_income_senior" <?= ($category === 'low_income_senior') ? 'selected' : '' ?>>Low-Income Senior Citizens (<?= number_format($counts['low_income_senior_count'] ?? 0) ?>)</option>
                         <option value="4ps" <?= ($category === '4ps') ? 'selected' : '' ?>>4Ps Beneficiaries</option>
                         <option value="student" <?= ($category === 'student') ? 'selected' : '' ?>>Students / Learners</option>
                         <option value="voter" <?= ($category === 'voter') ? 'selected' : '' ?>>Registered Voters</option>
@@ -457,6 +463,9 @@ $categoryLabels = [
                                 <tr>
                                     <td>
                                         <span class="badge bg-light text-dark border font-monospace"><?= htmlspecialchars($r['resident_code']) ?></span>
+                                        <div class="small text-muted mt-1" style="font-size: 0.72rem;">
+                                            <i class="bi bi-calendar-plus me-1"></i>Reg: <?= format_date($r['registered_at']) ?>
+                                        </div>
                                     </td>
                                     <td>
                                         <div class="d-flex align-items-center gap-2">
@@ -566,14 +575,11 @@ $categoryLabels = [
                                                     </button>
                                                 <?php endif; ?>
                                             <?php else: ?>
-                                                <?php if ($role === 'bhw'): ?>
+                                                <?php if (in_array($role, ['captain', 'secretary', 'bhw'])): ?>
                                                     <a href="<?= url('residents/edit?id=' . $r['id']) ?>" class="btn btn-outline-secondary" title="Edit Profiling">
                                                         <i class="bi bi-pencil"></i>
                                                     </a>
                                                 <?php endif; ?>
-                                                <a href="<?= url('certificates?resident_id=' . $r['id']) ?>" class="btn btn-outline-success" title="Issue Clearance / Indigency">
-                                                    <i class="bi bi-file-earmark-medical"></i>
-                                                </a>
                                                 <?php if (in_array($role, ['captain', 'secretary'])): ?>
                                                     <button type="button" class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#archiveResidentModal<?= $r['id'] ?>" title="Move to Archives">
                                                         <i class="bi bi-archive"></i>
@@ -649,6 +655,10 @@ $categoryLabels = [
                                     <span class="text-muted">Household No:</span>
                                     <span class="font-monospace"><?= htmlspecialchars($r['household_no'] ?: 'Independent') ?></span>
                                 </div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="text-muted">Registered:</span>
+                                    <span class="fw-semibold text-success"><?= format_date($r['registered_at']) ?></span>
+                                </div>
                                 <?php if (!empty($r['medical_conditions'])): ?>
                                     <div class="d-flex justify-content-between mt-2 pt-2 border-top">
                                         <span class="text-danger fw-semibold"><i class="bi bi-heart-pulse-fill me-1"></i>Health Alert:</span>
@@ -701,14 +711,11 @@ $categoryLabels = [
                                             </button>
                                         <?php endif; ?>
                                     <?php else: ?>
-                                        <?php if ($role === 'bhw'): ?>
+                                        <?php if (in_array($role, ['captain', 'secretary', 'bhw'])): ?>
                                             <a href="<?= url('residents/edit?id=' . $r['id']) ?>" class="btn btn-outline-secondary" title="Edit">
                                                 <i class="bi bi-pencil"></i>
                                             </a>
                                         <?php endif; ?>
-                                        <a href="<?= url('certificates?resident_id=' . $r['id']) ?>" class="btn btn-outline-success" title="Issue Clearance">
-                                            <i class="bi bi-file-earmark-medical"></i>
-                                        </a>
                                         <?php if (in_array($role, ['captain', 'secretary'])): ?>
                                             <button type="button" class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#archiveResidentModal<?= $r['id'] ?>" title="Archive">
                                                 <i class="bi bi-archive"></i>
@@ -739,10 +746,14 @@ $categoryLabels = [
                         <form action="" method="POST">
                             <input type="hidden" name="resident_id" value="<?= $r['id'] ?>">
                             <input type="hidden" name="action" value="archive">
-                            <div class="modal-header bg-warning text-dark py-3">
-                                <h6 class="modal-title fw-bold">
-                                    <i class="bi bi-archive-fill me-2"></i>Archive Resident Record
-                                </h6>
+                            <div class="modal-header bg-warning">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="modal-header-icon icon-amber"><i class="bi bi-archive-fill"></i></div>
+                                    <div>
+                                        <h5 class="modal-title mb-0">Archive Resident Record</h5>
+                                        <div class="small text-muted">Exclude from active quotas while keeping civil history</div>
+                                    </div>
+                                </div>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
                             <div class="modal-body p-4">
@@ -790,11 +801,15 @@ $categoryLabels = [
                         <form action="" method="POST">
                             <input type="hidden" name="resident_id" value="<?= $r['id'] ?>">
                             <input type="hidden" name="action" value="delete">
-                            <div class="modal-header bg-danger text-white py-3">
-                                <h6 class="modal-title fw-bold">
-                                    <i class="bi bi-trash-fill me-2"></i>Permanent Delete Resident
-                                </h6>
-                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                            <div class="modal-header bg-danger">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="modal-header-icon icon-crimson"><i class="bi bi-trash-fill"></i></div>
+                                    <div>
+                                        <h5 class="modal-title mb-0">Permanent Delete Resident</h5>
+                                        <div class="small text-muted">Permanently purge resident record and linked history</div>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
                             <div class="modal-body p-4 text-center">
                                 <div class="display-5 text-danger mb-2"><i class="bi bi-exclamation-triangle-fill"></i></div>

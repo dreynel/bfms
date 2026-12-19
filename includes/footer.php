@@ -8,12 +8,13 @@ define('BFMS_FOOTER_LOADED', true);
             </div>
         </main>
 
-        <footer class="mt-auto py-3 px-4 bg-white border-top text-center text-md-start d-flex flex-column flex-md-row justify-content-between align-items-center small text-muted footer-content">
-            <div>
-                &copy; <?= date('Y') ?> <strong>Barangay Lublub (P.D. Monfort North)</strong>, Municipality of Dumangas, Province of Iloilo.
+        <footer class="mt-auto py-3 px-4 bg-white border-top text-center text-md-start d-flex flex-column flex-md-row justify-content-between align-items-center small text-muted footer-content gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <?= render_barangay_logo(24, 'border border-success-subtle') ?>
+                <span>&copy; <?= date('Y') ?> <strong><?= htmlspecialchars(APP_SYSTEM_TITLE) ?></strong></span>
             </div>
-            <div class="mt-2 mt-md-0">
-                <span class="badge bg-light text-secondary border">BFMS v2.0 - Social Welfare & Profiling</span>
+            <div class="mt-1 mt-md-0">
+                <span class="badge bg-light text-secondary border"><?= BRGY_NAME ?>, <?= BRGY_SUBTITLE ?></span>
             </div>
         </footer>
     </div>

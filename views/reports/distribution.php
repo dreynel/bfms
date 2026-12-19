@@ -67,9 +67,14 @@ $sitios = $db->query("SELECT id, name FROM sitios ORDER BY id ASC")->fetchAll(PD
             <p class="text-muted small mb-0">Disbursement Masterlists, Beneficiary Claim Audit Trails & Fund Liquidations</p>
         </div>
         <div class="d-flex gap-2">
-            <a href="<?= url('social_services/distribute') ?>" class="btn btn-primary fw-bold shadow-sm">
-                <i class="bi bi-hand-index-thumb me-1"></i> Open Distribution Desk
+            <a href="<?= url('reports/print_report?program_id=all') ?>" target="_blank" class="btn btn-success fw-bold shadow-sm">
+                <i class="bi bi-file-earmark-text me-1"></i> Generate All Programs Report
             </a>
+            <?php if ($role === 'treasurer'): ?>
+                <a href="<?= url('social_services/distribute') ?>" class="btn btn-primary fw-bold shadow-sm">
+                    <i class="bi bi-hand-index-thumb me-1"></i> Open Distribution Desk
+                </a>
+            <?php endif; ?>
             <button type="button" class="btn btn-outline-dark fw-semibold" onclick="window.print()">
                 <i class="bi bi-printer me-1"></i> Print Summary
             </button>
@@ -130,13 +135,11 @@ $sitios = $db->query("SELECT id, name FROM sitios ORDER BY id ASC")->fetchAll(PD
                     <label class="form-label small fw-bold text-muted mb-1">Filter by Aid Category:</label>
                     <select name="category" class="form-select form-select-sm" onchange="this.form.submit()">
                         <option value="all" <?= ($filterCategory === 'all') ? 'selected' : '' ?>>All Assistance Categories</option>
-                        <option value="Financial Assistance" <?= ($filterCategory === 'Financial Assistance') ? 'selected' : '' ?>>Financial Assistance (AICS)</option>
-                        <option value="Food Assistance" <?= ($filterCategory === 'Food Assistance') ? 'selected' : '' ?>>Food Assistance</option>
-                        <option value="Educational Assistance" <?= ($filterCategory === 'Educational Assistance') ? 'selected' : '' ?>>Educational Assistance</option>
-                        <option value="Medical/Health Aid" <?= ($filterCategory === 'Medical/Health Aid') ? 'selected' : '' ?>>Medical / Health Aid</option>
-                        <option value="PWD Welfare" <?= ($filterCategory === 'PWD Welfare') ? 'selected' : '' ?>>PWD Welfare</option>
-                        <option value="Senior Citizen Aid" <?= ($filterCategory === 'Senior Citizen Aid') ? 'selected' : '' ?>>Senior Citizen Aid</option>
-                        <option value="Calamity Relief" <?= ($filterCategory === 'Calamity Relief') ? 'selected' : '' ?>>Calamity Relief</option>
+                        <?php foreach (get_assistance_categories(false) as $catRow): ?>
+                            <option value="<?= htmlspecialchars($catRow['name']) ?>" <?= ($filterCategory === $catRow['name']) ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($catRow['name']) ?>
+                            </option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
                 <div class="col-md-2 d-flex align-items-end">
@@ -226,8 +229,11 @@ $sitios = $db->query("SELECT id, name FROM sitios ORDER BY id ASC")->fetchAll(PD
                                 </td>
                                 <td class="text-end pe-3">
                                     <div class="btn-group btn-group-sm">
+                                        <a href="<?= url('reports/print_report?program_id=' . $p['id']) ?>" target="_blank" class="btn btn-outline-success fw-semibold" title="Generate Official Program Report with Signatories">
+                                            <i class="bi bi-file-earmark-text me-1"></i> Generate Report
+                                        </a>
                                         <a href="<?= url('reports/print?program_id=' . $p['id']) ?>" target="_blank" class="btn btn-outline-dark" title="Print Audit Payroll with Signatures">
-                                            <i class="bi bi-printer me-1"></i> Audit Payroll
+                                            <i class="bi bi-printer me-1"></i> Payroll
                                         </a>
                                         <a href="<?= url('social_services/view?id=' . $p['id']) ?>" class="btn btn-outline-secondary" title="View Enrolled Roster">
                                             <i class="bi bi-eye"></i>

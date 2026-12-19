@@ -136,17 +136,6 @@ if (!empty($resident['household_no'])) {
     $householdInfo = $hhStmt->fetch(PDO::FETCH_ASSOC);
 }
 
-// Fetch Issued Certificates
-$certStmt = $db->prepare("
-    SELECT c.*, u.full_name AS issuer_name
-    FROM barangay_certificates c
-    LEFT JOIN users u ON c.issued_by_user_id = u.id
-    WHERE c.resident_id = ?
-    ORDER BY c.issue_date DESC
-");
-$certStmt->execute([$id]);
-$certificates = $certStmt->fetchAll();
-
 $pageTitle = 'Resident Profile: ' . $resident['first_name'] . ' ' . $resident['last_name'];
 // Handled by index.php container
 ?>
@@ -171,17 +160,7 @@ $pageTitle = 'Resident Profile: ' . $resident['first_name'] . ' ' . $resident['l
         <a href="<?= url('residents/id_card?id=' . $resident['id']) ?>" class="btn btn-outline-success" target="_blank">
             <i class="bi bi-person-vcard me-1"></i> Print Resident ID
         </a>
-        <div class="dropdown">
-            <button class="btn btn-success dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                <i class="bi bi-file-earmark-medical me-1"></i> Issue Certificate
-            </button>
-            <ul class="dropdown-menu dropdown-menu-end shadow">
-                <li><a class="dropdown-item" href="<?= url('certificates/print_indigency?resident_id=' . $resident['id']) ?>"><i class="bi bi-file-earmark-text me-2 text-warning"></i>Cert. of Indigency</a></li>
-                <li><a class="dropdown-item" href="<?= url('certificates/print_clearance?resident_id=' . $resident['id']) ?>"><i class="bi bi-file-earmark-check me-2 text-primary"></i>Barangay Clearance</a></li>
-                <li><a class="dropdown-item" href="<?= url('certificates/print_residency?resident_id=' . $resident['id']) ?>"><i class="bi bi-geo-alt me-2 text-success"></i>Cert. of Residency</a></li>
-            </ul>
-        </div>
-        <?php if ($role === 'bhw'): ?>
+        <?php if (in_array($role, ['captain', 'secretary', 'bhw'])): ?>
             <a href="<?= url('residents/edit?id=' . $resident['id']) ?>" class="btn btn-outline-secondary">
                 <i class="bi bi-pencil me-1"></i> Edit
             </a>
@@ -309,6 +288,14 @@ $pageTitle = 'Resident Profile: ' . $resident['first_name'] . ' ' . $resident['l
                     <div class="col-sm-4">
                         <label class="small text-muted text-uppercase fw-semibold">Email Address</label>
                         <div class="fw-bold text-dark"><?= htmlspecialchars($resident['email'] ?: 'None') ?></div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="small text-muted text-uppercase fw-semibold">Registration Date</label>
+                        <div class="fw-bold text-success"><i class="bi bi-calendar-check me-1"></i><?= format_datetime($resident['registered_at']) ?></div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="small text-muted text-uppercase fw-semibold">Approval Date</label>
+                        <div class="fw-bold text-dark"><?= !empty($resident['approved_at']) ? format_datetime($resident['approved_at']) : 'Pending' ?></div>
                     </div>
                 </div>
 
@@ -483,10 +470,10 @@ $pageTitle = 'Resident Profile: ' . $resident['first_name'] . ' ' . $resident['l
                     <?php endif; ?>
                 </div>
 
-                <!-- Solo Mother / Parent -->
+                <!-- Solo Parent -->
                 <div class="p-3 rounded-3 mb-3 border <?= $resident['is_solo_parent'] ? 'border-danger bg-danger bg-opacity-10' : 'bg-light' ?>">
                     <div class="d-flex align-items-center justify-content-between mb-1">
-                        <span class="fw-bold text-danger"><i class="bi bi-person-heart me-2"></i>Solo Mother / Solo Parent</span>
+                        <span class="fw-bold text-danger"><i class="bi bi-person-heart me-2"></i>Solo Parent</span>
                         <?= $resident['is_solo_parent'] ? '<span class="badge bg-danger">Verified Solo Parent</span>' : '<span class="badge bg-secondary">No</span>' ?>
                     </div>
                     <?php if ($resident['is_solo_parent']): ?>
@@ -744,10 +731,10 @@ $pageTitle = 'Resident Profile: ' . $resident['first_name'] . ' ' . $resident['l
     </div>
 </div>
 
-<!-- BOTTOM SECTION: AYUDA / ASSISTANCE HISTORY & CERTIFICATES -->
+<!-- BOTTOM SECTION: AYUDA / ASSISTANCE HISTORY -->
 <div class="row g-4">
     <!-- Ayuda / Social Services History -->
-    <div class="col-lg-6">
+    <div class="col-12">
         <div class="card shadow-sm border-0 h-100">
             <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
                 <h5 class="fw-bold mb-0"><i class="bi bi-box2-heart-fill text-danger me-2"></i>Ayuda & Assistance Received</h5>
@@ -791,60 +778,6 @@ $pageTitle = 'Resident Profile: ' . $resident['first_name'] . ' ' . $resident['l
             </div>
         </div>
     </div>
-
-    <!-- Barangay Certificates Issued -->
-    <div class="col-lg-6">
-        <div class="card shadow-sm border-0 h-100">
-            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                <h5 class="fw-bold mb-0"><i class="bi bi-file-earmark-medical-fill text-success me-2"></i>Barangay Documents Issued</h5>
-                <span class="badge bg-light text-dark border"><?= count($certificates) ?> Certificates</span>
-            </div>
-            <div class="card-body p-0">
-                <?php if (empty($certificates)): ?>
-                    <div class="p-4 text-center text-muted">
-                        No clearances or certificates issued yet.
-                    </div>
-                <?php else: ?>
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead class="table-light small">
-                                <tr>
-                                    <th>Cert No.</th>
-                                    <th>Type & Purpose</th>
-                                    <th>Issue Date</th>
-                                    <th class="text-end">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach ($certificates as $cert): ?>
-                                    <tr>
-                                        <td><code><?= htmlspecialchars($cert['cert_no']) ?></code></td>
-                                        <td>
-                                            <div class="fw-bold text-dark"><?= htmlspecialchars($cert['cert_type']) ?></div>
-                                            <small class="text-muted"><?= htmlspecialchars($cert['purpose']) ?></small>
-                                        </td>
-                                        <td class="small text-muted"><?= format_date($cert['issue_date']) ?></td>
-                                        <td class="text-end">
-                                            <?php 
-                                                switch ($cert['cert_type']) {
-                                                    case 'Certificate of Indigency': $printScript = 'print_indigency.php'; break;
-                                                    case 'Certificate of Residency': $printScript = 'print_residency.php'; break;
-                                                    default:                         $printScript = 'print_clearance.php'; break;
-                                                }
-                                            ?>
-                                            <a href="<?= url('modules/certificates/' . $printScript . '?resident_id=' . $resident['id']) ?>" target="_blank" class="btn btn-xs btn-outline-success py-1 px-2">
-                                                <i class="bi bi-printer"></i> Print
-                                            </a>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
-                    </div>
-                <?php endif; ?>
-            </div>
-        </div>
-    </div>
 </div>
 
 <?php if (in_array($role, ['captain', 'secretary'])): ?>
@@ -853,11 +786,15 @@ $pageTitle = 'Resident Profile: ' . $resident['first_name'] . ' ' . $resident['l
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <form action="" method="POST" class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
                 <input type="hidden" name="action" value="archive_resident">
-                <div class="modal-header bg-warning bg-opacity-10 border-bottom border-warning border-opacity-25 py-3 px-4 flex-shrink-0">
-                    <h5 class="modal-title fw-bold text-dark" id="archiveResidentModalLabel">
-                        <i class="bi bi-archive-fill text-warning me-2"></i>Archive Resident Record
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <div class="modal-header bg-warning flex-shrink-0">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="modal-header-icon icon-amber"><i class="bi bi-archive-fill"></i></div>
+                        <div>
+                            <h5 class="modal-title mb-0" id="archiveResidentModalLabel">Archive Resident Record</h5>
+                            <div class="small text-muted">Preserve historical certificates and verification logs</div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-4" style="overflow-y: auto; -webkit-overflow-scrolling: touch;">
                     <p class="text-muted">
@@ -897,11 +834,15 @@ $pageTitle = 'Resident Profile: ' . $resident['first_name'] . ' ' . $resident['l
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <form action="" method="POST" class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
                 <input type="hidden" name="action" value="delete_resident">
-                <div class="modal-header bg-danger text-white py-3 px-4 flex-shrink-0">
-                    <h5 class="modal-title fw-bold" id="deleteResidentModalLabel">
-                        <i class="bi bi-exclamation-triangle-fill me-2"></i>Permanently Delete Resident
-                    </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <div class="modal-header bg-danger flex-shrink-0">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="modal-header-icon icon-crimson"><i class="bi bi-exclamation-triangle-fill"></i></div>
+                        <div>
+                            <h5 class="modal-title mb-0" id="deleteResidentModalLabel">Permanently Delete Resident</h5>
+                            <div class="small text-muted">Irreversible removal of resident profile and history</div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-4 text-center" style="overflow-y: auto; -webkit-overflow-scrolling: touch;">
                     <div class="text-danger display-4 mb-3"><i class="bi bi-trash-fill"></i></div>

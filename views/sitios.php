@@ -159,9 +159,15 @@ $bhws = $db->query("SELECT id, full_name FROM users WHERE role = 'bhw' ORDER BY 
                                     <form action="" method="POST">
                                         <input type="hidden" name="action" value="assign_bhw">
                                         <input type="hidden" name="sitio_id" value="<?= $s['id'] ?>">
-                                        <div class="modal-header bg-dark text-white">
-                                            <h5 class="modal-title fw-bold">Assign BHW to <?= htmlspecialchars($s['name']) ?></h5>
-                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                        <div class="modal-header bg-dark">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="modal-header-icon icon-emerald"><i class="bi bi-geo-alt-fill"></i></div>
+                                                <div>
+                                                    <h5 class="modal-title mb-0">Assign BHW to <?= htmlspecialchars($s['name']) ?></h5>
+                                                    <div class="small text-muted">Update Barangay Health Worker Sitio jurisdiction</div>
+                                                </div>
+                                            </div>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                         </div>
                                         <div class="modal-body p-4">
                                             <label class="form-label fw-bold">Select Barangay Health Worker</label>

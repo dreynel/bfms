@@ -8,14 +8,18 @@ define('BFMS_HEADER_LOADED', true);
 require_once __DIR__ . '/../config/app.php';
 
 $currentUser = auth_user();
-$pageTitle = $pageTitle ?? 'Barangay Lublub Management System';
+$pageTitle = $pageTitle ?? APP_SYSTEM_TITLE;
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0d6338">
     <title><?= htmlspecialchars($pageTitle) ?> | <?= APP_NAME ?></title>
+    <link rel="icon" type="image/jpeg" href="<?= htmlspecialchars(app_logo_url()) ?>">
+    <link rel="apple-touch-icon" href="<?= htmlspecialchars(app_logo_url()) ?>">
+    <link rel="manifest" href="<?= url('manifest.json') ?>">
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,7 +29,7 @@ $pageTitle = $pageTitle ?? 'Barangay Lublub Management System';
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="<?= asset('css/style.css') ?>">
+    <link rel="stylesheet" href="<?= asset('css/style.css') ?>?v=<?= @filemtime(BASE_PATH . '/assets/css/style.css') ?: time() ?>">
 </head>
 <body>
 <div class="app-wrapper">

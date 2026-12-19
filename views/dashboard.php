@@ -182,13 +182,16 @@ if (in_array($role, ['captain', 'secretary', 'treasurer'])) {
 <!-- ========================================== -->
 <?php if (in_array($role, ['captain', 'secretary', 'treasurer'])): ?>
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
-        <div>
-            <h3 class="fw-bold text-dark mb-0">
-                <?= $role === 'treasurer' ? 'Treasurer Financial & Ayuda Dashboard' : 'Executive Dashboard & Social Profiling' ?>
-            </h3>
-            <p class="text-muted small mb-0">
-                <?= BRGY_NAME ?> &bull; <?= $role === 'treasurer' ? 'Barangay Treasury, Ayuda Disbursement & Demographic Financial Overview' : 'Municipal Social Welfare & Resident Demographics Overview' ?>
-            </p>
+        <div class="d-flex align-items-center gap-3">
+            <?= render_barangay_logo(52, 'border border-2 border-success') ?>
+            <div>
+                <h3 class="fw-bold text-dark mb-0">
+                    <?= $role === 'treasurer' ? 'Treasurer Financial & Ayuda Dashboard' : 'Executive Dashboard & Social Profiling' ?>
+                </h3>
+                <p class="text-muted small mb-0">
+                    <?= htmlspecialchars(APP_SYSTEM_TITLE) ?>
+                </p>
+            </div>
         </div>
         <div class="d-flex gap-2">
             <?php if ($role === 'treasurer'): ?>
@@ -561,20 +564,27 @@ if (in_array($role, ['captain', 'secretary', 'treasurer'])) {
 <?php elseif ($role === 'bhw'): ?>
     <div class="card bg-success text-white p-4 rounded-4 shadow-sm mb-4 border-0" style="background: linear-gradient(135deg, #0d6338 0%, #15803d 100%);">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-            <div>
-                <span class="badge bg-warning text-dark fw-bold mb-2">
-                    <i class="bi bi-heart-pulse-fill me-1"></i> BARANGAY HEALTH WORKER (BHW) FIELD STATION
-                </span>
-                <h2 class="fw-bold mb-1"><?= htmlspecialchars($user['full_name']) ?></h2>
-                <p class="mb-0 text-white-50 fs-5">
-                    Field Survey Jurisdiction: <strong class="text-white"><?= htmlspecialchars($sitioName ?? 'Barangay Lublub') ?></strong>
-                </p>
+            <div class="d-flex align-items-center gap-3">
+                <?= render_barangay_logo(64, 'border border-3 border-warning shadow') ?>
+                <div>
+                    <span class="badge bg-warning text-dark fw-bold mb-1">
+                        <i class="bi bi-heart-pulse-fill me-1"></i> BARANGAY HEALTH WORKER (BHW) FIELD STATION
+                    </span>
+                    <h2 class="fw-bold mb-0"><?= htmlspecialchars($user['full_name']) ?></h2>
+                    <p class="mb-0 text-white-50 small">
+                        Field Survey Jurisdiction: <strong class="text-white"><?= htmlspecialchars($sitioName ?? 'Barangay Lublub') ?></strong> &bull; <?= htmlspecialchars(APP_SYSTEM_TITLE) ?>
+                    </p>
+                </div>
             </div>
             <div class="d-flex flex-wrap gap-2">
-                <a href="<?= url('households/add') ?>" class="btn btn-warning text-dark fw-bold btn-lg shadow">
-                    <i class="bi bi-camera-fill me-1"></i> New Household Survey & Proof
+                <a href="<?= url('bhw/offline') ?>" class="btn btn-warning text-dark fw-bold shadow">
+                    <i class="bi bi-wifi-off me-1"></i> Offline Field Collector
+                    <span class="badge bg-dark text-warning ms-1 d-none" id="dashOfflinePendingBadge">0</span>
                 </a>
-                <a href="<?= url('residents/add') ?>" class="btn btn-light text-success fw-bold btn-lg shadow">
+                <a href="<?= url('households/add') ?>" class="btn btn-light text-success fw-bold shadow">
+                    <i class="bi bi-camera-fill me-1"></i> New Household Survey
+                </a>
+                <a href="<?= url('residents/add') ?>" class="btn btn-outline-light fw-bold">
                     <i class="bi bi-person-plus-fill me-1"></i> Enroll Resident
                 </a>
             </div>
@@ -830,6 +840,7 @@ if (in_array($role, ['captain', 'secretary', 'treasurer'])) {
             <div class="col-lg-5">
                 <div class="resident-id-card shadow-lg mx-auto">
                     <div class="id-header">
+                        <div class="mb-2"><?= render_barangay_logo(48, 'border border-2 border-warning') ?></div>
                         <div class="text-white-50 small fw-bold text-uppercase">Republic of the Philippines &bull; Province of Iloilo</div>
                         <h5 class="fw-bold mb-0">BARANGAY LUBLUB</h5>
                         <div class="small text-white-50">Municipality of Dumangas &bull; P.D. Monfort North</div>

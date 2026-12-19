@@ -76,7 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 <!-- Special Status Badges -->
                 <div class="d-flex flex-wrap justify-content-center gap-1 mb-3">
                     <?php if ($resident['is_pwd']): ?><span class="badge badge-pwd">PWD</span><?php endif; ?>
-                    <?php if ($resident['is_solo_parent']): ?><span class="badge badge-solo">Solo Mother</span><?php endif; ?>
+                    <?php if ($resident['is_solo_parent']): ?><span class="badge badge-solo">Solo Parent</span><?php endif; ?>
                     <?php if ($resident['is_indigent']): ?><span class="badge badge-indigent">Indigent</span><?php endif; ?>
                     <?php if ($resident['is_senior']): ?><span class="badge badge-senior">Senior Citizen</span><?php endif; ?>
                     <?php if (!empty($resident['is_student'])): ?><span class="badge bg-info text-dark">Student</span><?php endif; ?>
@@ -165,13 +165,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                             </div>
                         </div>
                     <?php endif; ?>
-                </div>
-
-                <h6 class="fw-bold text-dark mb-3">Barangay Certifications & Clearances</h6>
-                <div class="d-flex flex-wrap gap-2">
-                    <a href="<?= url('certificates') ?>" class="btn btn-outline-success">
-                        <i class="bi bi-file-earmark-medical me-1"></i> Request Certificate of Indigency / Clearance
-                    </a>
                 </div>
             </div>
         </div>

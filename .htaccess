@@ -9,7 +9,7 @@ Options -Indexes
 AddDefaultCharset UTF-8
 
 # Protect Sensitive Configuration & Database Files
-<FilesMatch "^(schema\.sql|\.env|db_config\.php|.*\.sql)$">
+<FilesMatch "^(schema\.sql|\.env|db_config\.php|setup\.bat|.*\.sql)$">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>

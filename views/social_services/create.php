@@ -10,6 +10,9 @@ $role = $user['role'];
 $pageTitle = 'Launch Assistance / Ayuda Program';
 
 $errors = [];
+$categories = get_assistance_categories(true);
+$defTreas = get_active_official_name('Treasurer', 'treasurer_name', 'Ms. Joy Valiente');
+$defSec   = get_active_official_name('Secretary', 'secretary_name', 'Ms. Annielor Gulbique');
 
 // Fetch all active households with details and member counts for targeting
 $allHouseholds = [];
@@ -35,17 +38,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $fundSource     = clean($_POST['fund_source'] ?? '');
     $amount         = (float)($_POST['amount_per_beneficiary'] ?? 0.00);
     $inKind         = clean($_POST['in_kind_details'] ?? '');
-    $targetSitioId  = !empty($_POST['target_sitio_id']) ? (int)$_POST['target_sitio_id'] : null;
+    $targetSitioIds = array_values(array_unique(array_filter(array_map('intval', (array)($_POST['target_sitio_ids'] ?? [])))));
+    $targetSitioId  = (count($targetSitioIds) === 1) ? $targetSitioIds[0] : null;
     $distDate       = clean($_POST['distribution_date'] ?? '');
 
+    $treasurerName        = clean($_POST['treasurer_name'] ?? $defTreas);
+    $secretaryName        = clean($_POST['secretary_name'] ?? $defSec);
+    $releaseTreasurerName = clean($_POST['release_secretary_name'] ?? $defTreas);
+
     // Targeting Criteria
-    $targetPwd      = isset($_POST['target_pwd']) ? 1 : 0;
-    $targetSolo     = isset($_POST['target_solo_parent']) ? 1 : 0;
-    $targetIndigent = isset($_POST['target_indigent']) ? 1 : 0;
-    $targetSenior   = isset($_POST['target_senior']) ? 1 : 0;
-    $target4ps      = isset($_POST['target_4ps']) ? 1 : 0;
-    $targetStudent  = isset($_POST['target_student']) ? 1 : 0;
-    $autoEnroll     = isset($_POST['auto_enroll']) ? 1 : 0;
+    $targetPwd             = isset($_POST['target_pwd']) ? 1 : 0;
+    $targetSolo            = isset($_POST['target_solo_parent']) ? 1 : 0;
+    $targetIndigent        = isset($_POST['target_indigent']) ? 1 : 0;
+    $targetSenior          = isset($_POST['target_senior']) ? 1 : 0;
+    $targetLowIncomeSenior = isset($_POST['target_low_income_senior']) ? 1 : 0;
+    $target4ps             = isset($_POST['target_4ps']) ? 1 : 0;
+    $targetStudent         = isset($_POST['target_student']) ? 1 : 0;
+    $autoEnroll            = isset($_POST['auto_enroll']) ? 1 : 0;
 
     // Household Targeting
     $targetByHousehold  = isset($_POST['target_by_household']) ? 1 : 0;
@@ -64,11 +73,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $targetCriteriaJson = json_encode([
                 'target_sitio_id' => $targetSitioId,
+                'target_sitio_ids' => $targetSitioIds,
                 'sectors' => [
                     'pwd' => $targetPwd,
                     'solo_parent' => $targetSolo,
                     'indigent' => $targetIndigent,
                     'senior' => $targetSenior,
+                    'low_income_senior' => $targetLowIncomeSenior,
                     '4ps' => $target4ps,
                     'student' => $targetStudent
                 ],
@@ -82,12 +93,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 INSERT INTO assistance_programs (
                     title, program_code, category, description, fund_source,
                     amount_per_beneficiary, in_kind_details, target_sitio_id, target_criteria,
-                    distribution_date, status, created_by_user_id
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending Approval', ?)
+                    distribution_date, status, created_by_user_id,
+                    treasurer_name, secretary_name, release_secretary_name
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending Approval', ?, ?, ?, ?)
             ");
             $stmtProg->execute([
                 $title, $programCode, $category, $description, $fundSource,
-                $amount, $inKind, $targetSitioId, $targetCriteriaJson, $distDate, $user['id']
+                $amount, $inKind, $targetSitioId, $targetCriteriaJson, $distDate, $user['id'],
+                $treasurerName ?: $defTreas, $secretaryName ?: $defSec, $releaseTreasurerName ?: $defTreas
             ]);
             $programId = (int)$db->lastInsertId();
 
@@ -150,24 +163,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
 
-            // 2. Process Social Sector Auto-Enrollment (PWD, Solo Parent, Indigent, Senior, 4Ps, Student)
-            $hasTargetSectors = ($targetPwd || $targetSolo || $targetIndigent || $targetSenior || $target4ps || $targetStudent);
+            // 2. Process Social Sector Auto-Enrollment (PWD, Solo Parent, Indigent, Senior, Low-Income Senior, 4Ps, Student)
+            $hasTargetSectors = ($targetPwd || $targetSolo || $targetIndigent || $targetSenior || $targetLowIncomeSenior || $target4ps || $targetStudent);
             if ($autoEnroll || $hasTargetSectors) {
                 $criteriaClauses = [];
-                if ($targetPwd)      $criteriaClauses[] = "is_pwd = 1";
-                if ($targetSolo)     $criteriaClauses[] = "is_solo_parent = 1";
-                if ($targetIndigent) $criteriaClauses[] = "is_indigent = 1";
-                if ($targetSenior)   $criteriaClauses[] = "is_senior = 1";
-                if ($target4ps)      $criteriaClauses[] = "is_4ps = 1";
-                if ($targetStudent)  $criteriaClauses[] = "is_student = 1";
+                if ($targetPwd)             $criteriaClauses[] = "is_pwd = 1";
+                if ($targetSolo)            $criteriaClauses[] = "is_solo_parent = 1";
+                if ($targetIndigent)        $criteriaClauses[] = "is_indigent = 1";
+                if ($targetSenior)          $criteriaClauses[] = "is_senior = 1";
+                if ($targetLowIncomeSenior) $criteriaClauses[] = "(is_senior = 1 AND (is_indigent = 1 OR monthly_income <= 10000))";
+                if ($target4ps)             $criteriaClauses[] = "is_4ps = 1";
+                if ($targetStudent)         $criteriaClauses[] = "is_student = 1";
 
                 if (!empty($criteriaClauses)) {
                     $targetSql = "SELECT id FROM residents WHERE status = 'approved' AND (is_archived = 0 OR is_archived IS NULL)";
                     $targetParams = [];
 
-                    if ($targetSitioId) {
-                        $targetSql .= " AND sitio_id = ?";
-                        $targetParams[] = $targetSitioId;
+                    if (!empty($targetSitioIds) && count($targetSitioIds) < count(SITIOS_LIST)) {
+                        $sitioPlaceholders = implode(',', array_fill(0, count($targetSitioIds), '?'));
+                        $targetSql .= " AND sitio_id IN ($sitioPlaceholders)";
+                        $targetParams = array_merge($targetParams, $targetSitioIds);
                     }
 
                     $targetSql .= " AND (" . implode(" OR ", $criteriaClauses) . ")";
@@ -240,16 +255,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
             <div class="col-md-4">
                 <label class="form-label fw-bold">Category <span class="text-danger">*</span></label>
-                <select name="category" class="form-select form-select-lg" required>
+                <select name="category" id="createCategorySelect" class="form-select form-select-lg" required>
                     <option value="">-- Select Category --</option>
-                    <option value="Financial Assistance" <?= (($_POST['category'] ?? '') === 'Financial Assistance') ? 'selected' : '' ?>>Financial Assistance (Cash Aid)</option>
-                    <option value="Food Assistance" <?= (($_POST['category'] ?? '') === 'Food Assistance') ? 'selected' : '' ?>>Food Assistance / Relief Packs</option>
-                    <option value="PWD Welfare" <?= (($_POST['category'] ?? '') === 'PWD Welfare') ? 'selected' : '' ?>>PWD Welfare Subsidy</option>
-                    <option value="Solo Parent Subsidy" <?= (($_POST['category'] ?? '') === 'Solo Parent Subsidy') ? 'selected' : '' ?>>Solo Parent / Mother Subsidy</option>
-                    <option value="Senior Citizen Aid" <?= (($_POST['category'] ?? '') === 'Senior Citizen Aid') ? 'selected' : '' ?>>Senior Citizen Aid & Vitamins</option>
-                    <option value="Medical/Health Aid" <?= (($_POST['category'] ?? '') === 'Medical/Health Aid') ? 'selected' : '' ?>>Medical & Health Assistance</option>
-                    <option value="Calamity Relief" <?= (($_POST['category'] ?? '') === 'Calamity Relief') ? 'selected' : '' ?>>Calamity & Flood Recovery Aid</option>
-                    <option value="Educational Assistance" <?= (($_POST['category'] ?? '') === 'Educational Assistance') ? 'selected' : '' ?>>Educational Assistance</option>
+                    <?php foreach ($categories as $cat): ?>
+                        <?php if (strcasecmp($cat['name'], 'Others') === 0) continue; ?>
+                        <option value="<?= htmlspecialchars($cat['name']) ?>" <?= (($_POST['category'] ?? '') === $cat['name']) ? 'selected' : '' ?>>
+                            <?= htmlspecialchars($cat['name']) ?>
+                        </option>
+                    <?php endforeach; ?>
                 </select>
             </div>
             <div class="col-12">
@@ -277,14 +290,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <label class="form-label fw-semibold">Fund Source</label>
                 <input type="text" name="fund_source" class="form-control" placeholder="e.g. Barangay Lublub Calamity / GAD Fund" value="<?= htmlspecialchars($_POST['fund_source'] ?? '') ?>" required>
             </div>
-            <div class="col-md-6">
-                <label class="form-label fw-semibold">Target Sitio (Jurisdiction)</label>
-                <select name="target_sitio_id" class="form-select">
-                    <option value="">-- All 7 Sitios of Barangay Lublub --</option>
+            <div class="col-md-12">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                    <label class="form-label fw-semibold mb-0">Target Sitios (Jurisdiction)</label>
+                    <div class="form-check form-check-inline mb-0">
+                        <input class="form-check-input" type="checkbox" id="target_all_sitios" onchange="toggleAllTargetSitios(this)" <?= empty($_POST['target_sitio_ids']) ? 'checked' : '' ?>>
+                        <label class="form-check-label small fw-bold text-success" for="target_all_sitios">All 7 Sitios (Select All / Barangay-wide)</label>
+                    </div>
+                </div>
+                <div class="row g-2 p-2 bg-white rounded border">
+                    <?php $postedSitios = array_map('intval', (array)($_POST['target_sitio_ids'] ?? [])); ?>
                     <?php foreach (SITIOS_LIST as $id => $name): ?>
-                        <option value="<?= $id ?>" <?= (isset($_POST['target_sitio_id']) && $_POST['target_sitio_id'] == $id) ? 'selected' : '' ?>><?= htmlspecialchars($name) ?></option>
+                        <div class="col-6 col-md-4 col-lg-3">
+                            <div class="form-check">
+                                <input class="form-check-input target-sitio-cb" type="checkbox" name="target_sitio_ids[]" id="target_sitio_<?= $id ?>" value="<?= $id ?>" <?= (empty($postedSitios) || in_array((int)$id, $postedSitios, true)) ? 'checked' : '' ?> onchange="syncAllSitiosToggle()">
+                                <label class="form-check-label small fw-semibold" for="target_sitio_<?= $id ?>">
+                                    Sitio <?= $id ?>: <?= htmlspecialchars($name) ?>
+                                </label>
+                            </div>
+                        </div>
                     <?php endforeach; ?>
-                </select>
+                </div>
+                <div class="form-text small">Check one or more target Sitios for this assistance program (all Sitios are checked by default).</div>
             </div>
         </div>
 
@@ -305,7 +332,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="col-md-4">
                     <div class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" name="target_solo_parent" id="target_solo_parent" value="1" <?= isset($_POST['target_solo_parent']) ? 'checked' : '' ?>>
-                        <label class="form-check-label fw-bold text-danger" for="target_solo_parent"><i class="bi bi-person-heart me-1"></i> Solo Mothers / Parents</label>
+                        <label class="form-check-label fw-bold text-danger" for="target_solo_parent"><i class="bi bi-person-heart me-1"></i> Solo Parents</label>
                     </div>
                 </div>
                 <div class="col-md-4">
@@ -318,6 +345,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <div class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" name="target_senior" id="target_senior" value="1" <?= isset($_POST['target_senior']) ? 'checked' : '' ?>>
                         <label class="form-check-label fw-bold text-info-emphasis" for="target_senior"><i class="bi bi-person-cane me-1"></i> Senior Citizens (60+)</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" name="target_low_income_senior" id="target_low_income_senior" value="1" <?= isset($_POST['target_low_income_senior']) ? 'checked' : '' ?>>
+                        <label class="form-check-label fw-bold text-dark" for="target_low_income_senior"><i class="bi bi-person-exclamation me-1 text-warning"></i> Low-Income Senior Citizens</label>
                     </div>
                 </div>
                 <div class="col-md-4">
@@ -456,6 +489,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
         </div>
 
+        <!-- SIGNATORIES SECTION -->
+        <h5 class="fw-bold text-primary mb-3"><i class="bi bi-pen-fill me-2"></i>Program Signatories</h5>
+        <div class="row g-3 mb-4 p-3 rounded-3 bg-light border">
+            <div class="col-md-4">
+                <label for="create_treasurer_name" class="form-label fw-semibold">Barangay Treasurer</label>
+                <input type="text" id="create_treasurer_name" name="treasurer_name" class="form-control" value="<?= htmlspecialchars($_POST['treasurer_name'] ?? $defTreas) ?>">
+            </div>
+            <div class="col-md-4">
+                <label for="create_secretary_name" class="form-label fw-semibold">Barangay Secretary</label>
+                <input type="text" id="create_secretary_name" name="secretary_name" class="form-control" value="<?= htmlspecialchars($_POST['secretary_name'] ?? $defSec) ?>">
+            </div>
+            <div class="col-md-4">
+                <label for="create_release_treas_name" class="form-label fw-semibold">Treasurer Responsible for Release</label>
+                <input type="text" id="create_release_treas_name" name="release_secretary_name" class="form-control" value="<?= htmlspecialchars($_POST['release_secretary_name'] ?? $defTreas) ?>">
+            </div>
+        </div>
+
         <div class="d-flex justify-content-end gap-2 border-top pt-4">
             <a href="<?= url('social_services') ?>" class="btn btn-light border px-4">Cancel</a>
             <button type="submit" class="btn btn-success btn-lg px-5 fw-bold shadow-sm">
@@ -466,6 +516,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </form>
 
 <script>
+function toggleAllTargetSitios(masterCb) {
+    document.querySelectorAll('.target-sitio-cb').forEach(cb => {
+        cb.checked = masterCb.checked;
+    });
+}
+
+function syncAllSitiosToggle() {
+    const cbs = Array.from(document.querySelectorAll('.target-sitio-cb'));
+    const master = document.getElementById('target_all_sitios');
+    if (master && cbs.length > 0) {
+        master.checked = cbs.every(cb => cb.checked);
+    }
+}
+
 function toggleHouseholdTargeting(el) {
     const container = document.getElementById('householdTargetingContainer');
     if (container) {

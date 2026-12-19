@@ -759,11 +759,15 @@ try {
                 <form action="" method="POST">
                     <input type="hidden" name="action" value="archive">
                     <input type="hidden" name="household_id" id="archive_hh_id" value="">
-                    <div class="modal-header bg-warning bg-opacity-10 border-bottom border-warning border-opacity-25 py-3">
-                        <h5 class="modal-title fw-bold text-dark" id="archiveHouseholdModalLabel">
-                            <i class="bi bi-archive-fill text-warning me-2"></i>Archive Household Record
-                        </h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <div class="modal-header bg-warning">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="modal-header-icon icon-amber"><i class="bi bi-archive-fill"></i></div>
+                            <div>
+                                <h5 class="modal-title mb-0" id="archiveHouseholdModalLabel">Archive Household Record</h5>
+                                <div class="small text-muted">Move out of active counts while preserving historical logs</div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body p-4">
                         <p class="text-muted">
@@ -806,11 +810,15 @@ try {
                 <form action="" method="POST">
                     <input type="hidden" name="action" value="delete">
                     <input type="hidden" name="household_id" id="delete_hh_id" value="">
-                    <div class="modal-header bg-danger text-white py-3">
-                        <h5 class="modal-title fw-bold" id="deleteHouseholdModalLabel">
-                            <i class="bi bi-exclamation-triangle-fill me-2"></i>Permanently Delete Household
-                        </h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    <div class="modal-header bg-danger">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="modal-header-icon icon-crimson"><i class="bi bi-exclamation-triangle-fill"></i></div>
+                            <div>
+                                <h5 class="modal-title mb-0" id="deleteHouseholdModalLabel">Permanently Delete Household</h5>
+                                <div class="small text-muted">Irreversible removal of dwelling record and documentation</div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body p-4 text-center">
                         <div class="text-danger display-4 mb-3"><i class="bi bi-trash-fill"></i></div>

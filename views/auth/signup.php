@@ -362,6 +362,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Resident Online Registration | <?= APP_NAME ?></title>
+    <link rel="icon" type="image/jpeg" href="<?= htmlspecialchars(app_logo_url()) ?>">
+    <link rel="apple-touch-icon" href="<?= htmlspecialchars(app_logo_url()) ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -463,10 +465,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="bg-dark text-white py-2 px-3 border-bottom border-success border-3">
     <div class="container d-flex justify-content-between align-items-center">
         <a href="<?= url() ?>" class="text-white text-decoration-none d-flex align-items-center gap-2">
-            <span class="badge bg-success rounded-circle p-2">BL</span>
+            <?= render_barangay_logo(38, 'border border-2 border-success-subtle') ?>
             <div>
                 <strong class="d-block lh-1"><?= BRGY_NAME ?></strong>
-                <small class="text-secondary" style="font-size: 0.72rem;"><?= BRGY_SUBTITLE ?></small>
+                <small class="text-white-50" style="font-size: 0.72rem;"><?= BRGY_SUBTITLE ?></small>
             </div>
         </a>
         <div class="d-flex align-items-center gap-2">
@@ -524,12 +526,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="card shadow-sm border-0 rounded-4 mb-4">
                     <div class="card-body p-4 p-md-5 bg-white border-bottom">
                         <div class="d-flex align-items-center gap-3 mb-4">
-                            <div class="rounded-circle bg-success text-white p-3 d-flex align-items-center justify-content-center" style="width: 56px; height: 56px; font-size: 1.5rem;">
-                                <i class="bi bi-person-lines-fill"></i>
-                            </div>
+                            <?= render_barangay_logo(60, 'border border-2 border-success') ?>
                             <div>
                                 <h3 class="fw-bold text-dark mb-1">Step-by-Step Resident Registration</h3>
-                                <p class="text-muted mb-0"><?= BRGY_NAME ?>, <?= BRGY_SUBTITLE ?></p>
+                                <p class="text-muted small mb-0"><?= htmlspecialchars(APP_SYSTEM_TITLE) ?></p>
                             </div>
                         </div>
 
@@ -813,13 +813,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     </div>
                                 </div>
 
-                                <!-- Solo Mother / Parent -->
+                                <!-- Solo Parent -->
                                 <div class="col-md-6">
                                     <div class="card p-3 h-100 border-danger-subtle bg-white shadow-sm">
                                         <div class="form-check form-switch">
                                             <input class="form-check-input" type="checkbox" name="is_solo_parent" id="is_solo_parent" value="1" <?= isset($_POST['is_solo_parent']) ? 'checked' : '' ?>>
                                             <label class="form-check-label fw-bold text-danger" for="is_solo_parent">
-                                                <i class="bi bi-person-heart me-1"></i> Solo Mother / Solo Parent
+                                                <i class="bi bi-person-heart me-1"></i> Solo Parent
                                             </label>
                                         </div>
                                         <div id="solo_parent_details_container" class="mt-2 <?= isset($_POST['is_solo_parent']) ? '' : 'd-none' ?>">

@@ -24,12 +24,12 @@ if (file_exists($envFile)) {
 }
 
 // 3. Define database constants with smart fallback hierarchy:
-// Priority: customConfig -> getenv -> default local XAMPP / MySQL 8.0
-if (!defined('DB_HOST')) define('DB_HOST', $customConfig['host'] ?? getenv('DB_HOST') ?: '194.59.164.63');
+// Priority: customConfig -> getenv -> default local XAMPP / MySQL
+if (!defined('DB_HOST')) define('DB_HOST', $customConfig['host'] ?? getenv('DB_HOST') ?: 'localhost');
 if (!defined('DB_PORT')) define('DB_PORT', $customConfig['port'] ?? getenv('DB_PORT') ?: '3306');
-if (!defined('DB_NAME')) define('DB_NAME', $customConfig['database'] ?? getenv('DB_NAME') ?: 'u534933225_bfms');
-if (!defined('DB_USER')) define('DB_USER', $customConfig['username'] ?? getenv('DB_USER') ?: 'u534933225_bfms');
-if (!defined('DB_PASS')) define('DB_PASS', $customConfig['password'] ?? (getenv('DB_PASS') !== false ? getenv('DB_PASS') : 'Ia3J$~;~3e!'));
+if (!defined('DB_NAME')) define('DB_NAME', $customConfig['database'] ?? getenv('DB_NAME') ?: 'bfms_lublub');
+if (!defined('DB_USER')) define('DB_USER', $customConfig['username'] ?? getenv('DB_USER') ?: 'root');
+if (!defined('DB_PASS')) define('DB_PASS', $customConfig['password'] ?? (getenv('DB_PASS') !== false ? getenv('DB_PASS') : ''));
 
 function getDB() {
     static $pdo = null;

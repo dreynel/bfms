@@ -88,12 +88,15 @@ if (!defined('BASE_PATH')) {
     define('BASE_PATH', str_replace('\\', '/', dirname(__DIR__)));
 }
 
-// Barangay Details & Manuscript System Title
+// Barangay Details & Official Project Title
 if (!defined('APP_NAME')) {
-    define('APP_NAME', 'Smart Barangay Profiling & Social Services System');
+    define('APP_NAME', 'Smart Barangay Socio-Economic Profiling and Social Services Allocation System for P.D. Monfort North');
 }
 if (!defined('APP_SYSTEM_TITLE')) {
-    define('APP_SYSTEM_TITLE', 'Smart Barangay Socio Economic Profiling and Social Services Allocation System');
+    define('APP_SYSTEM_TITLE', 'Smart Barangay Socio-Economic Profiling and Social Services Allocation System for P.D. Monfort North');
+}
+if (!defined('APP_LOGO_ASSET')) {
+    define('APP_LOGO_ASSET', 'img/logo.jpg');
 }
 if (!defined('BRGY_NAME')) {
     define('BRGY_NAME', 'Barangay Lublub');
@@ -134,8 +137,8 @@ function url($path = '') {
         return $base === '' ? 'index.php' : $base . '/';
     }
 
-    // 2. Direct static assets, uploads, and installers
-    if (str_starts_with($path, 'assets/') || str_starts_with($path, 'uploads/') || str_starts_with($path, 'install.php')) {
+    // 2. Direct static assets, uploads, PWA files, and installers
+    if (str_starts_with($path, 'assets/') || str_starts_with($path, 'uploads/') || str_starts_with($path, 'install.php') || $path === 'sw.js' || $path === 'manifest.json') {
         return ($base === '' ? '' : $base . '/') . $path;
     }
 
@@ -190,6 +193,19 @@ function asset($path = '') {
         return url($cleanPath);
     }
     return url('assets/' . $cleanPath);
+}
+
+/**
+ * Official Barangay Logo URL & Reusable Image Helper
+ */
+function app_logo_url() {
+    return asset(APP_LOGO_ASSET);
+}
+
+function render_barangay_logo($size = 40, $extraClass = '') {
+    $size = max(16, (int)$size);
+    $cls = trim('rounded-circle bg-white shadow-sm flex-shrink-0 ' . $extraClass);
+    return '<img src="' . htmlspecialchars(app_logo_url(), ENT_QUOTES, 'UTF-8') . '" alt="Official Logo of P.D. Monfort North, Dumangas, Iloilo" width="' . $size . '" height="' . $size . '" class="' . htmlspecialchars($cls, ENT_QUOTES, 'UTF-8') . '" style="width:' . $size . 'px;height:' . $size . 'px;object-fit:cover;">';
 }
 
 /**
@@ -306,13 +322,41 @@ function has_role(...$roles) {
 }
 
 /**
- * Guard role - redirects to login or unauthorized page if not permitted
+ * Guard role - redirects to login or unauthorized page if not permitted.
+ * Also validates live account status in DB so deactivated accounts lose access immediately.
  */
 function require_role(...$roles) {
     if (!is_logged_in()) {
         set_flash('warning', 'Please log in to continue.');
         redirect('auth/login');
     }
+
+    // Verify account is still active and sync role/sitio changes from DB once per request
+    static $accountVerified = false;
+    if (!$accountVerified) {
+        $accountVerified = true;
+        try {
+            $db = getDB();
+            $stmt = $db->prepare("SELECT status, role, full_name, email, assigned_sitio_id FROM users WHERE id = ? LIMIT 1");
+            $stmt->execute([(int)$_SESSION['user']['id']]);
+            $liveUser = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$liveUser || $liveUser['status'] !== 'active') {
+                $_SESSION = [];
+                if (session_status() === PHP_SESSION_ACTIVE) {
+                    session_regenerate_id(true);
+                }
+                set_flash('danger', 'Your account has been deactivated or suspended. Please contact the Barangay Captain or Barangay Office.');
+                redirect('auth/login');
+            }
+            $_SESSION['user']['role'] = $liveUser['role'];
+            $_SESSION['user']['full_name'] = $liveUser['full_name'];
+            $_SESSION['user']['email'] = $liveUser['email'];
+            $_SESSION['user']['assigned_sitio_id'] = $liveUser['assigned_sitio_id'];
+        } catch (Exception $e) {
+            // Do not lock out if transient DB lookup fails during non-critical check
+        }
+    }
+
     if (!in_array($_SESSION['user']['role'], $roles, true)) {
         set_flash('danger', 'Access denied. You do not have permission to view that page.');
         $currentPage = $_GET['page'] ?? '';
@@ -506,6 +550,77 @@ function generate_household_no($db = null, $year = null) {
 
 // Centralized Approvals & Chart of Authority System
 require_once __DIR__ . '/../includes/approvals.php';
+
+/**
+ * Retrieve a setting value from system_settings table
+ */
+function get_setting($key, $default = '') {
+    static $cache = null;
+    if ($cache === null) {
+        $cache = [];
+        try {
+            $db = getDB();
+            $rows = $db->query("SELECT setting_key, setting_value FROM system_settings")->fetchAll(PDO::FETCH_KEY_PAIR);
+            if ($rows) {
+                $cache = $rows;
+            }
+        } catch (Exception $e) {
+            $cache = [];
+        }
+    }
+    return isset($cache[$key]) && $cache[$key] !== '' ? $cache[$key] : $default;
+}
+
+/**
+ * Fetch assistance categories from database (with safe fallback)
+ */
+function get_assistance_categories($activeOnly = true) {
+    $fallback = [
+        'Financial Assistance', 'Food Assistance', 'Medical/Health Aid',
+        'Educational Assistance', 'PWD Welfare', 'Solo Parent Subsidy',
+        'Senior Citizen Aid', 'Calamity Relief'
+    ];
+    try {
+        $db = getDB();
+        $sql = "SELECT * FROM assistance_categories WHERE name != 'Others'";
+        if ($activeOnly) {
+            $sql .= " AND is_active = 1";
+        }
+        $sql .= " ORDER BY name ASC";
+        $rows = $db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+        if (!empty($rows)) {
+            return $rows;
+        }
+    } catch (Exception $e) {
+        // Fallback if table does not exist yet
+    }
+    return array_map(fn($n) => ['id' => 0, 'name' => $n, 'description' => '', 'is_active' => 1], $fallback);
+}
+
+/**
+ * Get the current active official's full name by position keyword
+ */
+function get_active_official_name($positionKeyword, $settingKey = '', $default = '') {
+    try {
+        $db = getDB();
+        $stmt = $db->prepare("
+            SELECT COALESCE(o.official_name, u.full_name) AS name
+            FROM officials o
+            LEFT JOIN users u ON o.user_id = u.id
+            WHERE o.position LIKE ? AND (o.status = 'active' OR o.status IS NULL)
+            ORDER BY o.id DESC LIMIT 1
+        ");
+        $stmt->execute(['%' . $positionKeyword . '%']);
+        $name = $stmt->fetchColumn();
+        if ($name) {
+            return $name;
+        }
+    } catch (Exception $e) {
+        // Ignore and fallback
+    }
+    return $settingKey ? get_setting($settingKey, $default) : $default;
+}
+
 
 
 

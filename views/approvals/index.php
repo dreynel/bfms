@@ -370,11 +370,15 @@ foreach ($chartOfAuthority as $coa) {
                                 <input type="hidden" name="approval_id" value="<?= $item['id'] ?>">
                                 <input type="hidden" name="redirect_to" value="approvals?tab=pending">
 
-                                <div class="modal-header bg-success text-white border-0 py-3">
-                                    <h5 class="modal-title fw-bold">
-                                        <i class="bi bi-check-circle-fill me-2"></i>Authorize Assistance Program
-                                    </h5>
-                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                <div class="modal-header bg-success">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="modal-header-icon icon-emerald"><i class="bi bi-check-circle-fill"></i></div>
+                                        <div>
+                                            <h5 class="modal-title mb-0">Authorize Assistance Program</h5>
+                                            <div class="small text-muted">Punong Barangay executive approval [Code: 777]</div>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                 </div>
                                 <div class="modal-body p-4">
                                     <div class="alert alert-success-subtle border border-success-subtle mb-3">
@@ -405,11 +409,15 @@ foreach ($chartOfAuthority as $coa) {
                                 <input type="hidden" name="approval_id" value="<?= $item['id'] ?>">
                                 <input type="hidden" name="redirect_to" value="approvals?tab=pending">
 
-                                <div class="modal-header bg-success text-white border-0 py-3">
-                                    <h5 class="modal-title fw-bold">
-                                        <i class="bi bi-check-circle-fill me-2"></i>Verify Resident Registration
-                                    </h5>
-                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                <div class="modal-header bg-success">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="modal-header-icon icon-emerald"><i class="bi bi-person-check-fill"></i></div>
+                                        <div>
+                                            <h5 class="modal-title mb-0">Verify Resident Registration</h5>
+                                            <div class="small text-muted">Approve resident profile and assign household number</div>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                 </div>
                                 <div class="modal-body p-4">
                                     <div class="alert alert-success-subtle border border-success-subtle mb-3">
@@ -449,11 +457,15 @@ foreach ($chartOfAuthority as $coa) {
                                 <input type="hidden" name="approval_id" value="<?= $item['id'] ?>">
                                 <input type="hidden" name="redirect_to" value="approvals?tab=pending">
 
-                                <div class="modal-header bg-danger text-white border-0 py-3">
-                                    <h5 class="modal-title fw-bold">
-                                        <i class="bi bi-x-circle-fill me-2"></i>Reject Application [Code: 555]
-                                    </h5>
-                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                <div class="modal-header bg-danger">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="modal-header-icon icon-crimson"><i class="bi bi-x-circle-fill"></i></div>
+                                        <div>
+                                            <h5 class="modal-title mb-0">Reject Application [Code: 555]</h5>
+                                            <div class="small text-muted">Provide an official reason for rejecting this submission</div>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                 </div>
                                 <div class="modal-body p-4">
                                     <p class="mb-2"><strong>Target:</strong> <?= htmlspecialchars($item['title']) ?></p>
